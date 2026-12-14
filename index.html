@@ -950,6 +950,10 @@
       <div class="dot-circle">8</div>
       <div class="dot-label">Pagamento</div>
     </div>
+    <div class="step-dot" id="prog9" style="display:none;">
+      <div class="dot-circle">9</div>
+      <div class="dot-label"></div>
+    </div>
   </div>
 </div>
 
@@ -1341,26 +1345,10 @@
         </div>
       </div>
 
-      <div class="cups-box">
-        <div class="cups-box-header"><span class="cups-box-icon">&#x1F964;</span><span class="cups-box-title">Copos Descartaveis</span></div>
-        <div class="cups-free-msg">&#x1F381; Você receberá <strong id="cups-free-count">0 fardos</strong> de 50 copos de <strong>brinde</strong>.</div>
-        <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-bottom:12px;">Deseja adicionar fardos extras? Cada fardo com 50 copos custa <strong style="color:var(--gold);">R$ 20,00</strong>.</div>
-        <div class="cups-extra-row">
-          <div class="qty-control-sm">
-            <button class="qty-btn-sm" onclick="changeExtraCups(-1)">-</button>
-            <span class="qty-val-sm" id="q_extra_cups">0</span>
-            <button class="qty-btn-sm" onclick="changeExtraCups(1)">+</button>
-          </div>
-          <span class="cups-extra-label">fardos extras de 50 copos</span>
-          <span style="font-size:13px;color:var(--gold);font-weight:600;" id="cups-extra-price"></span>
-        </div>
-      </div>
-
       <div class="subtotal-box" id="subtotal-box" style="display:none;">
         <div id="subtotal-beer-lines"></div>
         <div class="subtotal-row" id="sub-discount-kit-row" style="display:none;"><span style="color:#7ED882;">&#127881; Desconto R$1/litro</span><span style="color:#7ED882;" id="sub-discount-kit-val"></span></div>
         <div class="subtotal-row" id="sub-discount-gelo-row" style="display:none;"><span style="color:#7ED882;">&#129482; Ressarcimento do gelo</span><span style="color:#7ED882;" id="sub-discount-gelo-val"></span></div>
-        <div class="subtotal-row" id="sub-cups-row" style="display:none;"><span>Copos extras</span><span id="sub-cups-val">-</span></div>
         <div class="subtotal-row" id="sub-frete-row" style="display:none;"><span>🚚 Frete de entrega</span><span id="sub-frete-val">-</span></div>
         <div class="subtotal-row total"><span>Subtotal do Pedido</span><span id="sub-total">R$ 0,00</span></div>
       </div>
@@ -1651,6 +1639,36 @@
     </div>
   </div>
 
+  <!-- ETAPA 10 (div step10): Extras — copos descartáveis (e, depois, a lojinha) -->
+  <div id="step10" class="step-content" style="display:none;">
+    <div class="card">
+      <h2 class="card-title">Extras para o seu evento 🎉</h2>
+      <p class="card-subtitle">Complete o seu pedido antes de seguir para o pagamento.</p>
+
+      <div id="extras-itens">
+        <div class="cups-box">
+          <div class="cups-box-header"><span class="cups-box-icon">&#x1F964;</span><span class="cups-box-title">Deseja copos descartáveis?</span></div>
+          <div class="cups-free-msg" id="copos-regra"></div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-bottom:12px;">Se no local já houver copos, não precisa adicionar.</div>
+          <div class="cups-extra-row">
+            <div class="qty-control-sm">
+              <button class="qty-btn-sm" onclick="changeCopos(-1)">-</button>
+              <span class="qty-val-sm" id="q_copos">0</span>
+              <button class="qty-btn-sm" onclick="changeCopos(1)">+</button>
+            </div>
+            <span class="cups-extra-label">fardos de 50 copos</span>
+          </div>
+          <div style="font-size:13px;color:var(--gold);font-weight:600;margin-top:10px;" id="copos-status"></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="goToStep(5)">← Voltar</button>
+        <button class="btn-primary" onclick="mcContinuarExtras()">Continuar →</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ETAPA 6 (div step6): Pagamento -->
   <div id="step6" class="step-content" style="display:none;">
     <div class="card">
@@ -1662,7 +1680,7 @@
       <div class="info-box" id="pay-info" style="margin-top:16px;"></div>
 
       <div class="btn-row">
-        <button class="btn-secondary" onclick="goToStep(5)">← Voltar</button>
+        <button class="btn-secondary" onclick="goToStep(mcEtapaAntesPagamento())">← Voltar</button>
         <button class="btn-primary" onclick="goToResumo()">Ver Resumo do Pedido →</button>
       </div>
     </div>
@@ -1780,7 +1798,7 @@
       </div>
       <div class="btn-row" style="justify-content:center;flex-direction:column;align-items:center;margin-top:18px;">
         <button class="btn-primary" onclick="cliqueEmPagar()" style="min-width:220px;font-size:17px;">💳 Pagar</button>
-        <button class="btn-secondary" onclick="goToStep(5)" style="margin-top:12px;">← Editar Pedido</button>
+        <button class="btn-secondary" onclick="goToStep(mcEtapaAntesPagamento())" style="margin-top:12px;">← Editar Pedido</button>
       </div>
     </div>
   </div>
@@ -2145,7 +2163,8 @@ function obterGclid() {
 const order = {
   service: 'kit',
   beers: {},
-  extraCups: 0,
+  extraCups: 0,   // fardos PAGOS (calculado por mcSincCopos a partir de order.copos)
+  copos: 0,       // fardos que o cliente escolheu na etapa Extras (grátis + pagos)
   freteExtra: 0,
   chopeira: null,      // 'gelo' | 'eletrica'
   tensao: null,        // '110v' | '220v'
@@ -2647,7 +2666,7 @@ function mcParseDistribuidores(table) {
   if (!cab) throw new Error('Cabeçalho da aba Distribuidores não encontrado');
   var col = mcColunas(cab.nomes, {
     codigo: 'codigo', nome: 'nome no site', razao: 'razao', documento: 'documento',
-    whatsapp: 'whatsapp', sede: 'endereco', planilha: 'planilha', ativo: 'ativo'
+    whatsapp: 'whatsapp', sede: 'endereco', planilha: 'planilha', ativo: 'ativo', copos: 'copos'
   });
   var out = {}, rows = table.rows || [];
   for (var i = cab.inicio; i < rows.length; i++) {
@@ -2664,7 +2683,9 @@ function mcParseDistribuidores(table) {
       whatsapp:   String(mcCelula(c, col.whatsapp)).replace(/\D/g, ''),
       sede:       String(mcCelula(c, col.sede)).trim(),
       planilhaId: mId ? mId[1] : '',
-      ativo:      ['sim', 's', 'true', 'ativo'].indexOf(mcNorm(mcCelula(c, col.ativo))) !== -1
+      ativo:      ['sim', 's', 'true', 'ativo'].indexOf(mcNorm(mcCelula(c, col.ativo))) !== -1,
+      // COPOS (dez/2026): 'Não' desliga copos e a etapa Extras; vazio = Sim.
+      copos:      ['nao', 'n', 'false'].indexOf(mcNorm(mcCelula(c, col.copos))) === -1
     };
   }
   return out;
@@ -3509,13 +3530,6 @@ function changeBeer(bId, size, delta) {
   }
 }
 
-function changeExtraCups(delta) {
-  order.extraCups = Math.max(0, (order.extraCups || 0) + delta);
-  document.getElementById('q_extra_cups').textContent = order.extraCups;
-  const pe = document.getElementById('cups-extra-price');
-  pe.textContent = order.extraCups > 0 ? fmt(order.extraCups * 20) : '';
-  updateBeerSubtotal();
-}
 
 function calcTotalBarrels() {
   if (!order.beers) return 0;
@@ -3524,18 +3538,90 @@ function calcTotalBarrels() {
 
 
 
+// ============================================================
+//  COPOS DESCARTÁVEIS (etapa Extras, dez/2026)
+//  Brinde: abaixo de 30 L, nenhum fardo; de 30 a 99 L, 1 fardo; +1 fardo a
+//  cada 50 L completos a partir daí (100 L = 2, 150 L = 3...).
+//  O cliente só leva copos se ADICIONAR na etapa Extras: os primeiros fardos
+//  (até o brinde) saem grátis e os seguintes custam MC_PRECO_FARDO cada.
+//  order.copos = fardos escolhidos; order.extraCups = fardos pagos (mantido
+//  porque o total, o resumo e o BeerSales.gs já leem esse campo).
+// ============================================================
+var MC_PRECO_FARDO = 20;
+
 function calcFreeCups() {
-  if (!order.beers) return 0;
-  var total10 = 0, others = 0;
-  for (var key in order.beers) {
-    var qty = order.beers[key] || 0;
-    if (!qty) continue;
-    var parts = key.split('_');
-    var size = parseInt(parts[parts.length - 1]);
-    if (size === 10) total10 += qty;
-    else others += qty;
+  var litros = calcTotalLiters();
+  if (litros < 30) return 0;
+  return Math.max(1, Math.floor(litros / 50));
+}
+
+// A etapa Extras (e os copos) existem para a Beer Flow sempre e, nos
+// distribuidores, conforme a coluna COPOS da aba Distribuidores (vazio = Sim).
+function mcExtrasAtivo() {
+  if (!mcEhDistribuidor()) return true;
+  var info = (mcTerr && mcTerr.dist && mcTerr.dist !== 'ERRO') ? mcTerr.dist[order.distribuidor] : null;
+  return !info || info.copos !== false;
+}
+
+function mcCoposBrinde() { return Math.min(order.copos || 0, calcFreeCups()); }
+
+function mcSincCopos() {
+  if (!mcExtrasAtivo()) order.copos = 0;
+  order.copos = Math.max(0, order.copos || 0);
+  order.extraCups = Math.max(0, order.copos - calcFreeCups());
+}
+
+function changeCopos(delta) {
+  order.copos = Math.max(0, (order.copos || 0) + delta);
+  mcSincCopos();
+  mcRenderExtras();
+}
+
+function mcRenderExtras() {
+  mcSincCopos();
+  var gratis = calcFreeCups();
+  var litros = calcTotalLiters();
+  var regra = document.getElementById('copos-regra');
+  if (regra) {
+    regra.innerHTML = gratis > 0
+      ? '&#x1F381; Pelo seu pedido de <strong>' + litros + ' litros</strong>, você tem direito a <strong>' + gratis + (gratis === 1 ? ' fardo' : ' fardos') +
+        ' de 50 copos grátis</strong>. A partir daí, cada fardo custa <strong style="color:var(--gold);">' + fmt(MC_PRECO_FARDO) + '</strong>.'
+      : 'Cada fardo com 50 copos custa <strong style="color:var(--gold);">' + fmt(MC_PRECO_FARDO) + '</strong>.';
   }
-  return others + Math.floor(total10 / 2);
+  var q = document.getElementById('q_copos');
+  if (q) q.textContent = order.copos;
+  var st = document.getElementById('copos-status');
+  if (st) {
+    if (!order.copos) {
+      st.textContent = 'Nenhum copo adicionado.';
+    } else {
+      var br = mcCoposBrinde(), pg = order.extraCups;
+      var partes = [];
+      if (br > 0) partes.push(br + ' grátis');
+      if (pg > 0) partes.push(pg + ' × ' + fmt(MC_PRECO_FARDO) + ' = ' + fmt(pg * MC_PRECO_FARDO));
+      st.textContent = order.copos + (order.copos === 1 ? ' fardo' : ' fardos') + ' (' + (order.copos * 50) + ' copos): ' + partes.join(' + ');
+    }
+  }
+}
+
+// Etapa que vem antes de Pagamento/Resumo: Extras quando ativa, senão Seus Dados.
+function mcEtapaAntesPagamento() {
+  return mcExtrasAtivo() ? 10 : 5;
+}
+
+// Segue de Seus Dados (ou de Extras) para Pagamento/Resumo, como antes.
+function mcSeguirParaPagamento() {
+  if (pagamentoOnlineDisponivel()) {
+    goToResumo();
+  } else {
+    mcRenderPagamento();
+    goToStep(6);
+  }
+}
+
+function mcContinuarExtras() {
+  mcSincCopos();
+  mcSeguirParaPagamento();
 }
 
 // Barril de 10L ou 20L de qualquer chope (menos a Pilsen, que só tem 30L/50L)
@@ -3869,11 +3955,8 @@ function mcRenderCashbackGanho() {
 }
 
 function updateBeerSubtotal() {
-  var nb = calcFreeCups();
-  var fc = document.getElementById('cups-free-count');
-  if (fc) fc.textContent = nb + (nb===1?' fardo':' fardos');
   var box = document.getElementById('subtotal-box');
-  if (calcBeerSubtotal() === 0 && !(order.extraCups > 0)) { box.style.display='none'; return; }
+  if (calcBeerSubtotal() === 0) { box.style.display='none'; return; }
   box.style.display = 'block';
   var linesHtml = '';
   if (order.beers) {
@@ -3899,16 +3982,14 @@ function updateBeerSubtotal() {
     if (gdesc > 0) { gr.style.display='flex'; document.getElementById('sub-discount-gelo-val').textContent = '\u2212' + fmt(gdesc); }
     else gr.style.display='none';
   }
-  var cr = document.getElementById('sub-cups-row');
-  if (order.extraCups > 0) { cr.style.display='flex'; document.getElementById('sub-cups-val').textContent = fmt(order.extraCups*20); }
-  else cr.style.display='none';
   // Frete row
   var fr = document.getElementById('sub-frete-row');
   if (fr) {
     if (order.freteExtra > 0) { fr.style.display='flex'; document.getElementById('sub-frete-val').textContent = fmt(order.freteExtra); }
     else fr.style.display='none';
   }
-  document.getElementById('sub-total').textContent = fmt(calcBeerTotal() + (order.extraCups||0)*20 + (order.freteExtra||0));
+  // Copos saíram desta etapa (agora são escolhidos na etapa Extras).
+  document.getElementById('sub-total').textContent = fmt(calcBeerTotal() + (order.freteExtra||0));
 }
 
 
@@ -4751,11 +4832,11 @@ function goToStep6() {
   // direto pro Resumo — a forma de pagamento real é escolhida DEPOIS, na
   // Etapa 8, só depois do aceite do Termo.
   mcConsultarCashback(function () {
-    if (pagamentoOnlineDisponivel()) {
-      goToResumo();
+    if (mcExtrasAtivo()) {
+      mcRenderExtras();
+      goToStep(10);   // Extras (copos e, depois, a lojinha)
     } else {
-      mcRenderPagamento();
-      goToStep(6);
+      mcSeguirParaPagamento();
     }
   });
 }
@@ -4954,7 +5035,7 @@ function buildResumo() {
       });
     }
     if (!hasB) bHtml = '<div style="color:var(--muted);font-size:13px;">Nenhum barril selecionado</div>';
-    var tb = calcFreeCups();
+    var tb = mcCoposBrinde();
     if (tb > 0) bHtml += resumoItem('Copos de brinde', tb+' fardo(s) de 50 copos');
     if (order.extraCups > 0) bHtml += resumoItem('Copos extras', order.extraCups+' fardo(s) - '+fmt(order.extraCups*20));
     var kdisc = calcKitDiscount();
@@ -5212,7 +5293,7 @@ function montarResumoCompleto() {
         });
       });
     }
-    var tb = calcFreeCups();
+    var tb = mcCoposBrinde();
     if (tb > 0) L.push('  - Copos de brinde: ' + tb + ' fardo(s) de 50 copos');
     if (order.extraCups > 0) L.push('  - Copos extras: ' + order.extraCups + ' fardo(s) - ' + fmt(order.extraCups * 20));
     var kd = calcKitDiscount();
@@ -5826,7 +5907,7 @@ function mcAtualizarSeloTermo() {
 var MC_STEP_LABELS = {
   3: 'Barris', 2: 'Endereço', 1: 'Chopeira', 4: 'Data & Entrega',
   5: 'Seus Dados', 6: 'Pagamento', 7: 'Resumo',
-  8: 'Pagamento', 9: 'Confirmação'
+  8: 'Pagamento', 9: 'Confirmação', 10: 'Extras'
 };
 var MC_SEQ_KIT_BLOQUEADO    = [3, 4, 2, 1, 5, 6, 7];       // igual ao fluxo original
 var MC_SEQ_BARRIS_BLOQUEADO = [3, 4, 2, 5, 6, 7];
@@ -5837,12 +5918,19 @@ var mcCurrentStep = 3;
 function mcSeq() {
   var comChopeira = order.service !== 'barris';
   var liberado = pagamentoOnlineDisponivel();
-  if (liberado) return comChopeira ? MC_SEQ_KIT_LIBERADO : MC_SEQ_BARRIS_LIBERADO;
-  return comChopeira ? MC_SEQ_KIT_BLOQUEADO : MC_SEQ_BARRIS_BLOQUEADO;
+  var seq = liberado ? (comChopeira ? MC_SEQ_KIT_LIBERADO : MC_SEQ_BARRIS_LIBERADO)
+                     : (comChopeira ? MC_SEQ_KIT_BLOQUEADO : MC_SEQ_BARRIS_BLOQUEADO);
+  // Extras (10) entra logo depois de Seus Dados (5), quando ativa.
+  if (mcExtrasAtivo()) {
+    var i5 = seq.indexOf(5);
+    seq = seq.slice(0, i5 + 1).concat([10], seq.slice(i5 + 1));
+  }
+  return seq;
 }
 
 function goToStep(n) {
-  for (var i = 1; i <= 9; i++) {
+  mcSincCopos();
+  for (var i = 1; i <= 10; i++) {
     var sEl = document.getElementById('step' + i);
     if (sEl) sEl.style.display = (i === n) ? 'block' : 'none';
   }
@@ -5850,6 +5938,7 @@ function goToStep(n) {
   if (n === 1 && typeof renderIncentivoGelo === 'function') renderIncentivoGelo();
   if (n === 3) mcAtualizarNotaMinimo();
   if (n === 4) mcAvaliarMinimoData();
+  if (n === 10) mcRenderExtras();
   renderProgress(n);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -5858,7 +5947,7 @@ function renderProgress(current) {
   var seq   = mcSeq();
   var total = seq.length;
 
-  for (var i = 1; i <= 8; i++) {
+  for (var i = 1; i <= 9; i++) {
     var dot = document.getElementById('prog' + i);
     if (!dot) continue;
     if (i > total) { dot.style.display = 'none'; continue; }
