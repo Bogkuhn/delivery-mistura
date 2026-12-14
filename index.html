@@ -814,6 +814,10 @@
     .growler-card.garrafa img { height:170px; }
     .loja-regra { font-size:13px; color:var(--dark); background:var(--cream); border:1px dashed var(--border); border-radius:10px; padding:10px 12px; margin-bottom:14px; line-height:1.5; }
     .loja-status.erro { color:#C0392B; }
+    .anv-box { border:1px solid #E2B33C; background:#FFF4D6; border-radius:12px; padding:14px 16px; margin-bottom:18px; text-align:center; }
+    .anv-titulo { font-size:17px; font-weight:800; color:#7A5500; line-height:1.3; }
+    .anv-sub { font-size:13px; color:#4A3B22; margin-top:6px; line-height:1.45; }
+    .anv-sub strong { color:#7A5500 !important; }
     @media(max-width:580px){.beer-card{flex-direction:column;} .beer-card-img{width:100%; max-height:140px;} .beer-card-img img{max-height:140px;object-fit:contain;margin:0 auto;}}
     /* Responsive */
     @media (max-width: 580px) {
@@ -1674,6 +1678,12 @@
       <h2 class="card-title">Extras para o seu evento 🎉</h2>
       <p class="card-subtitle">Complete o seu pedido antes de seguir para o pagamento.</p>
 
+      <!-- Presente de aniversário (Aniversario.gs): aparece só se o CPF ganhou -->
+      <div class="anv-box" id="anv-box" style="display:none;">
+        <div class="anv-titulo">🎂 Feliz aniversário! Você ganhou R$ 25 para utilizar na lojinha</div>
+        <div class="anv-sub" id="anv-status"></div>
+      </div>
+
       <div id="extras-itens">
         <div class="cups-box">
           <div class="cups-box-header"><span class="cups-box-icon">&#x1F964;</span><span class="cups-box-title">Deseja copos descartáveis?</span></div>
@@ -1704,6 +1714,13 @@
           <div class="loja-regra">📦 Vendidas em <strong>fardos de 6 garrafas do mesmo rótulo</strong> ou em <strong>caixas sortidas de 12</strong> (misture os rótulos como quiser).</div>
           <div class="growler-grid" id="garrafa-grid"></div>
           <div class="loja-status" id="garrafa-status"></div>
+        </div>
+
+        <!-- Lojinha: acessórios (copo caldereta etc.; só nos pedidos da Beer Flow) -->
+        <div class="loja-secao" id="loja-acessorios" style="display:none;">
+          <div class="loja-titulo">🎁 Acessórios Mistura Clássica</div>
+          <div class="growler-grid" id="acessorio-grid"></div>
+          <div class="loja-status" id="acessorio-status"></div>
         </div>
       </div>
 
@@ -1783,6 +1800,11 @@
     <div class="summary-section" id="resumo-termo-section" style="display:none;">
       <div class="summary-section-title">Termo de Responsabilidade</div>
       <div id="resumo-termo"></div>
+    </div>
+
+    <div class="summary-section" id="resumo-aniversario-section" style="display:none;">
+      <div class="summary-section-title" style="color:#1E6B3C;">🎂 Presente de aniversário</div>
+      <div id="resumo-aniversario"></div>
     </div>
 
     <div class="summary-section" id="resumo-cashback-section" style="display:none;">
@@ -2212,6 +2234,7 @@ const order = {
   copos: 0,       // fardos que o cliente escolheu na etapa Extras (grátis + pagos)
   growlers: {},   // lojinha (só Beer Flow): { id do growler: quantidade }
   garrafas: {},   // lojinha (só Beer Flow): { id da garrafa: quantidade }
+  acessorios: {}, // lojinha (só Beer Flow): { id do acessório: quantidade }
   freteExtra: 0,
   chopeira: null,      // 'gelo' | 'eletrica'
   tensao: null,        // '110v' | '220v'
@@ -3615,7 +3638,7 @@ function mcCoposBrinde() { return Math.min(order.copos || 0, calcFreeCups()); }
 
 function mcSincCopos() {
   if (!mcExtrasAtivo()) order.copos = 0;
-  if (!mcLojaAtiva()) { order.growlers = {}; order.garrafas = {}; }
+  if (!mcLojaAtiva()) { order.growlers = {}; order.garrafas = {}; order.acessorios = {}; }
   order.copos = Math.max(0, order.copos || 0);
   order.extraCups = Math.max(0, order.copos - calcFreeCups());
 }
@@ -3630,6 +3653,8 @@ function mcRenderExtras() {
   mcSincCopos();
   mcRenderGrowlers();
   mcRenderGarrafas();
+  mcRenderAcessorios();
+  mcRenderAniversario();
   var gratis = calcFreeCups();
   var litros = calcTotalLiters();
   var regra = document.getElementById('copos-regra');
@@ -3693,6 +3718,7 @@ function changeGrowler(id, delta) {
   if (!order.growlers) order.growlers = {};
   order.growlers[id] = Math.max(0, (order.growlers[id] || 0) + delta);
   mcRenderGrowlers();
+  mcRenderAniversario();
 }
 
 function mcRenderGrowlers() {
@@ -3781,6 +3807,7 @@ function changeGarrafa(id, delta) {
   if (!order.garrafas) order.garrafas = {};
   order.garrafas[id] = Math.max(0, (order.garrafas[id] || 0) + delta);
   mcRenderGarrafas();
+  mcRenderAniversario();
 }
 
 function mcRenderGarrafas() {
@@ -3824,8 +3851,70 @@ function mcRenderGarrafas() {
   }
 }
 
-// Total da lojinha (growlers + garrafas).
-function calcLojaTotal() { return calcGrowlersTotal() + calcGarrafasTotal(); }
+// ============================================================
+//  LOJINHA — ACESSÓRIOS (dez/2026). Só nos pedidos da Beer Flow.
+//  Para incluir um item: acrescente uma linha aqui (nome = como aparece no
+//  resumo) e uma linha na aba "De-Para Site" com Natureza=loja, Item Site
+//  igual ao "nome" e o código do produto no BeerSales.
+//  No resumo cada item vira "<nome>: N un - R$ V" (BeerSales.gs v3.15).
+// ============================================================
+var ACESSORIO_CATALOG = [
+  {id:'caldereta', nome:'Copo Caldereta 350ml', desc:'Vidro, com a marca Mistura Clássica', preco:25, img:'data:image/webp;base64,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'}
+];
+
+function mcAcessoriosEscolhidos() {
+  var out = [];
+  ACESSORIO_CATALOG.forEach(function(g) {
+    var q = (order.acessorios && order.acessorios[g.id]) || 0;
+    if (q > 0) out.push({ g: g, q: q });
+  });
+  return out;
+}
+
+function calcAcessoriosTotal() {
+  return mcAcessoriosEscolhidos().reduce(function(s, x) { return s + x.q * x.g.preco; }, 0);
+}
+
+function changeAcessorio(id, delta) {
+  if (!order.acessorios) order.acessorios = {};
+  order.acessorios[id] = Math.max(0, (order.acessorios[id] || 0) + delta);
+  mcRenderAcessorios();
+  mcRenderAniversario();
+}
+
+function mcRenderAcessorios() {
+  var sec = document.getElementById('loja-acessorios');
+  if (!sec) return;
+  if (!mcLojaAtiva() || !ACESSORIO_CATALOG.length) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  var grid = document.getElementById('acessorio-grid');
+  if (!grid.childElementCount) {
+    grid.innerHTML = ACESSORIO_CATALOG.map(function(g) {
+      return '<div class="growler-card" id="acard_' + g.id + '">' +
+        '<img src="' + g.img + '" alt="' + mcEsc(g.nome) + '" loading="lazy">' +
+        '<div class="growler-nome">' + mcEsc(g.nome) + '</div>' +
+        '<div class="growler-estilo">' + mcEsc(g.desc) + '</div>' +
+        '<div class="growler-preco">' + fmt(g.preco) + '</div>' +
+        '<div class="qty-control-sm">' +
+          '<button class="qty-btn-sm" onclick="changeAcessorio(\'' + g.id + '\',-1)">-</button>' +
+          '<span class="qty-val-sm" id="qa_' + g.id + '">0</span>' +
+          '<button class="qty-btn-sm" onclick="changeAcessorio(\'' + g.id + '\',1)">+</button>' +
+        '</div></div>';
+    }).join('');
+  }
+  ACESSORIO_CATALOG.forEach(function(g) {
+    var q = (order.acessorios && order.acessorios[g.id]) || 0;
+    var el = document.getElementById('qa_' + g.id);
+    if (el) el.textContent = q;
+    var card = document.getElementById('acard_' + g.id);
+    if (card) card.classList.toggle('sel', q > 0);
+  });
+  var t = calcAcessoriosTotal();
+  document.getElementById('acessorio-status').textContent = t ? 'Acessórios no pedido: ' + fmt(t) : '';
+}
+
+// Total da lojinha (growlers + garrafas + acessórios).
+function calcLojaTotal() { return calcGrowlersTotal() + calcGarrafasTotal() + calcAcessoriosTotal(); }
 
 // Etapa que vem antes de Pagamento/Resumo: Extras quando ativa, senão Seus Dados.
 function mcEtapaAntesPagamento() {
@@ -4019,7 +4108,7 @@ function mcCbCarteira() {
 function calcCashbackAplicado() {
   if (!order.cashback || !(order.cashback.valor > 0)) return 0;
   if (order.cashback.carteira !== mcCbCarteira()) return 0; // saldo é de outro atendente
-  return Math.round(Math.min(order.cashback.valor, calcTotalBruto()) * 100) / 100;
+  return Math.round(Math.min(order.cashback.valor, calcTotalBruto() - calcAniversarioAplicado()) * 100) / 100;
 }
 
 // CRÉDITO DO CLIENTE (24/11/2026, Cashback.gs v2.1): crédito lançado num
@@ -4031,13 +4120,145 @@ function calcCashbackAplicado() {
 function calcCreditoAplicado() {
   if (!order.credito || !(order.credito.valor > 0)) return 0;
   if (order.credito.carteira !== mcCbCarteira()) return 0; // crédito é de outro atendente
-  var resta = calcTotalBruto() - calcCashbackAplicado();
+  var resta = calcTotalBruto() - calcAniversarioAplicado() - calcCashbackAplicado();
   if (!(resta > 0)) return 0;
   return Math.round(Math.min(order.credito.valor, resta) * 100) / 100;
 }
 
 function calcTotal() {
-  return Math.round((calcTotalBruto() - calcCashbackAplicado() - calcCreditoAplicado()) * 100) / 100;
+  return Math.round((calcTotalBruto() - calcAniversarioAplicado() - calcCashbackAplicado() - calcCreditoAplicado()) * 100) / 100;
+}
+
+// ============================================================
+//  PRESENTE DE ANIVERSÁRIO (14/12/2026, Aniversario.gs)
+//  Cliente PF que faz aniversário até 10 dias antes ou depois da data do
+//  evento ganha R$ 25 para usar na lojinha (copos pagos, growlers e
+//  garrafas). Só nos pedidos da Beer Flow. O servidor fixa a data de
+//  nascimento do CPF na primeira vez e só responde "ganhou"/"não ganhou"
+//  (nunca devolve a data salva). Entra antes do cashback e do crédito.
+//  No resumo vai a linha "ANIVERSÁRIO (presente na lojinha): -R$ X"
+//  (o BeerSales.gs v3.15 lê como desconto); o valor usado vai em
+//  'aniversario_usado'. O que não for gasto na lojinha não vira troco.
+// ============================================================
+var MC_ANV_VALOR = 25;
+var mcAnv = { chave: '', estado: '', resp: null, esperando: [] }; // estado: pendente | ok | erro
+
+function calcAniversarioBase() {
+  return (order.extraCups || 0) * MC_PRECO_FARDO + calcLojaTotal();
+}
+
+function calcAniversarioAplicado() {
+  if (!order.aniversario || !(order.aniversario.valor > 0) || !mcLojaAtiva()) return 0;
+  return Math.round(Math.min(order.aniversario.valor, calcAniversarioBase()) * 100) / 100;
+}
+
+function mcAnvDados(doc, nasc) {
+  doc = String(doc || '').replace(/\D/g, '');
+  nasc = String(nasc || '');
+  var ev = String(order.eventDate || '');
+  var ok = order.tipoCadastro === 'cpf' && doc.length === 11 && /^\d{4}-\d{2}-\d{2}$/.test(nasc) &&
+           /^\d{4}-\d{2}-\d{2}$/.test(ev) && mcLojaAtiva() && mcCbAtivo();
+  return { ok: ok, chave: doc + '|' + nasc + '|' + ev, doc: doc, nasc: nasc, ev: ev };
+}
+
+function mcAnvDisparar(dados) {
+  var chave = dados.chave;
+  mcAnv = { chave: chave, estado: 'pendente', resp: null, esperando: [] };
+  var terminar = function (estado, resp) {
+    if (mcAnv.chave !== chave) return;
+    mcAnv.estado = estado;
+    mcAnv.resp = resp;
+    var lista = mcAnv.esperando;
+    mcAnv.esperando = [];
+    lista.forEach(function (f) { f(); });
+  };
+  fetch(MC_TRACK_URL, {
+    method: 'POST',
+    body: JSON.stringify({ chave: MC_TRACK_CHAVE, acao: 'aniversario_consultar',
+      dados: { documento: dados.doc, nascimento: dados.nasc, data_evento: dados.ev } }),
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+  })
+    .then(function (r) { return r.json(); })
+    .then(function (resp) { terminar(resp && resp.ok ? 'ok' : 'erro', resp); })
+    .catch(function () { terminar('erro', null); });
+}
+
+/** Enquanto o cliente digita (etapa de dados): adianta a consulta. */
+function mcPreConsultarAniversario() {
+  var v = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
+  var dados = mcAnvDados(v('documento'), v('dataNascimento'));
+  if (!dados.ok) return;
+  if (mcAnv.chave === dados.chave && mcAnv.estado !== 'erro') return;
+  mcAnvDisparar(dados);
+}
+
+(function () {
+  var timer = null;
+  var agendar = function () { clearTimeout(timer); timer = setTimeout(mcPreConsultarAniversario, 900); };
+  var ligar = function () {
+    ['documento', 'dataNascimento'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { el.addEventListener('input', agendar); el.addEventListener('change', agendar); }
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
+})();
+
+/** No "Continuar" da etapa de dados: espera a consulta (até 20 s) e aplica. */
+function mcConsultarAniversario(seguir) {
+  var dados = mcAnvDados(order.documento, order.dataNascimento);
+  if (!dados.ok) { order.aniversario = null; seguir(); return; }
+  var aplicar = function () {
+    if (mcAnv.chave !== dados.chave) return;
+    var r = mcAnv.estado === 'ok' ? (mcAnv.resp || {}) : {};
+    order.aniversario = r.elegivel && Number(r.valor) > 0 ? { valor: Number(r.valor) } : null;
+  };
+  if (mcAnv.chave !== dados.chave || mcAnv.estado === 'erro') { order.aniversario = null; mcAnvDisparar(dados); }
+  if (mcAnv.estado === 'ok') { aplicar(); seguir(); return; }
+
+  var btn = document.getElementById('btn-dados-continuar');
+  var textoBtn = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = 'Verificando…'; }
+  var feito = false;
+  var fim = function () {
+    if (feito) return;
+    feito = true;
+    if (btn) { btn.disabled = false; btn.textContent = textoBtn; }
+    aplicar();
+    seguir();
+  };
+  mcAnv.esperando.push(fim);
+  setTimeout(fim, MC_CASHBACK_TIMEOUT_MS);
+}
+
+/** Faixa no topo da etapa Extras. */
+function mcRenderAniversario() {
+  var box = document.getElementById('anv-box');
+  if (!box) return;
+  if (!order.aniversario || !mcLojaAtiva()) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  var valor = order.aniversario.valor, usado = calcAniversarioAplicado();
+  var st = document.getElementById('anv-status');
+  if (!(usado > 0)) {
+    st.innerHTML = 'Escolha abaixo copos, growlers, garrafas ou acessórios: até ' + fmt(valor) + ' saem por nossa conta.';
+  } else if (usado < valor) {
+    st.innerHTML = '<strong style="color:var(--gold);">' + fmt(usado) + '</strong> do presente já aplicado. Ainda restam <strong style="color:var(--gold);">' +
+      fmt(valor - usado) + '</strong> — o que não for usado na lojinha não vira desconto em outros itens.';
+  } else {
+    st.innerHTML = '&#x2705; Presente de ' + fmt(valor) + ' aplicado! O valor já sai descontado do total.';
+  }
+}
+
+function mcRenderAniversarioResumo() {
+  var sec = document.getElementById('resumo-aniversario-section');
+  if (!sec) return;
+  var v = calcAniversarioAplicado();
+  if (!(v > 0)) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  document.getElementById('resumo-aniversario').innerHTML =
+    resumoItem('Presente na lojinha', '\u2212' + fmt(v)) +
+    '<div style="font-size:12px;color:var(--muted);margin-top:6px;">Feliz aniversário! Até ' + fmt(order.aniversario.valor) +
+    ' em itens da lojinha, já descontados do total.</div>';
 }
 
 function mcCbDados(doc, email, tel) {
@@ -5061,12 +5282,14 @@ function goToStep6() {
   // direto pro Resumo — a forma de pagamento real é escolhida DEPOIS, na
   // Etapa 8, só depois do aceite do Termo.
   mcConsultarCashback(function () {
-    if (mcExtrasAtivo()) {
-      mcRenderExtras();
-      goToStep(10);   // Extras (copos e, depois, a lojinha)
-    } else {
-      mcSeguirParaPagamento();
-    }
+    mcConsultarAniversario(function () {
+      if (mcExtrasAtivo()) {
+        mcRenderExtras();
+        goToStep(10);   // Extras (copos e, depois, a lojinha)
+      } else {
+        mcSeguirParaPagamento();
+      }
+    });
   });
 }
 
@@ -5269,6 +5492,7 @@ function buildResumo() {
     if (order.extraCups > 0) bHtml += resumoItem('Copos extras', order.extraCups+' fardo(s) - '+fmt(order.extraCups*20));
     mcGrowlersEscolhidos().forEach(function(x) { bHtml += resumoItem('Growler 1L ' + x.g.nome, x.q + 'x - ' + fmt(x.q * x.g.preco)); });
     mcGarrafasEscolhidas().forEach(function(x) { bHtml += resumoItem('Garrafa 500ml ' + x.g.nome, x.q + 'x - ' + fmt(x.q * x.g.preco)); });
+    mcAcessoriosEscolhidos().forEach(function(x) { bHtml += resumoItem(x.g.nome, x.q + 'x - ' + fmt(x.q * x.g.preco)); });
     var kdisc = calcKitDiscount();
     if (kdisc > 0) bHtml += resumoItem('Desconto R$1/litro', '\u2212' + fmt(kdisc));
     var gdisc = calcDescontoGelo();
@@ -5329,6 +5553,7 @@ function buildResumo() {
   document.getElementById('resumo-pagamento').innerHTML = resumoItem('Forma de Pagamento', mcRotuloPagamento());
 
   // Cashback + Total
+  mcRenderAniversarioResumo();
   mcRenderCashbackResumo();
   mcRenderCreditoResumo();
   mcRenderCashbackGanho();
@@ -5530,6 +5755,7 @@ function montarResumoCompleto() {
     // Formato lido pelo BeerSales.gs (v3.12). NÃO use "Nx" no início: essa forma é a do chope.
     mcGrowlersEscolhidos().forEach(function(x) { L.push('  - Growler 1L ' + x.g.nome + ': ' + x.q + ' un - ' + fmt(x.q * x.g.preco)); });
     mcGarrafasEscolhidas().forEach(function(x) { L.push('  - Garrafa 500ml ' + x.g.nome + ': ' + x.q + ' un - ' + fmt(x.q * x.g.preco)); });
+    mcAcessoriosEscolhidos().forEach(function(x) { L.push('  - ' + x.g.nome + ': ' + x.q + ' un - ' + fmt(x.q * x.g.preco)); });
     var kd = calcKitDiscount();
     if (kd > 0) L.push('  - Desconto R$1/litro (' + calcTotalLiters() + 'L): -' + fmt(kd));
     var gd = calcDescontoGelo();
@@ -5572,6 +5798,8 @@ function montarResumoCompleto() {
   L.push('');
 
   if (order.freteExtra > 0) L.push('FRETE: ' + fmt(order.freteExtra) + ' (bairro: ' + order.bairro + ')');
+  var anvUsado = calcAniversarioAplicado();
+  if (anvUsado > 0) L.push('ANIVERSÁRIO (presente na lojinha): -' + fmt(anvUsado));
   var cbUsado = calcCashbackAplicado();
   if (cbUsado > 0) L.push('CASHBACK (pedido ' + (order.cashback.origem || 'anterior') + '): -' + fmt(cbUsado));
   var crUsado = calcCreditoAplicado();
@@ -5633,6 +5861,7 @@ function registrarPedido(origem) {
       }
       mcGrowlersEscolhidos().forEach(function(x) { mcItens.push(x.q + 'x Growler 1L ' + x.g.nome); });
       mcGarrafasEscolhidas().forEach(function(x) { mcItens.push(x.q + 'x Garrafa 500ml ' + x.g.nome); });
+      mcAcessoriosEscolhidos().forEach(function(x) { mcItens.push(x.q + 'x ' + x.g.nome); });
       // Captura o elo de identidade da Meta (_fbp / _fbc) para o Purchase server-side (CAPI) futuro.
       // SO com consentimento aceito (LGPD), a mesma regra do gclid. Sem aceite, ficam
       // vazios e a CAPI nao envia esses identificadores ao Meta.
@@ -5693,7 +5922,9 @@ function registrarPedido(origem) {
         // Cashback (Cashback.gs): quanto do saldo foi usado neste pedido
         cashback_usado: calcCashbackAplicado(),
         // Crédito do cliente (Cashback.gs v2.1): quanto do crédito foi usado neste pedido
-        credito_usado: calcCreditoAplicado()
+        credito_usado: calcCreditoAplicado(),
+        // Presente de aniversário (Aniversario.gs): quanto foi usado na lojinha
+        aniversario_usado: calcAniversarioAplicado()
       };
       // Guarda o registro para reenviar junto com o pedido de cobrança
       // (rede de segurança no backend, caso este registro não chegue).
