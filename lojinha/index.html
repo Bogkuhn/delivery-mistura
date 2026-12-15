@@ -922,7 +922,7 @@
       <h3 id="lj-aviso-titulo">Este pedido é só para retirada na sede</h3>
       <p>Para <strong>entrega</strong>, o pedido precisa ter no mínimo <strong>6 litros</strong>, com garrafas em fardo de 6 do mesmo rótulo ou caixa de 12.</p>
       <p class="lj-modal-motivo" id="lj-aviso-motivo"></p>
-      <p>Retirando na nossa sede (Rua Maxwell, 418A – Vila Isabel, das 10h às 18h), pode levar a quantidade que quiser, sem frete.</p>
+      <p>Retirando na nossa sede (em Vila Isabel, das 10h às 18h), pode levar a quantidade que quiser, sem frete.</p>
       <button type="button" class="btn-primary lj-modal-btn" onclick="ljAceitarRetirada()">Seguir com retirada na sede</button>
       <button type="button" class="lj-modal-link" onclick="ljFecharAvisoRetirada(); goToStep(1);">Ajustar o pedido para entrega</button>
     </div>
@@ -946,7 +946,7 @@
         <div class="radio-circle"><div class="radio-inner"></div></div>
         <div class="delivery-option-text">
           <h4>🏠 Retirar na nossa sede</h4>
-          <p>Sem frete. Rua Maxwell, 418A – Vila Isabel, das 10h às 18h, a partir de 4 horas depois do pedido.</p>
+          <p>Sem frete. Nossa sede fica na Rua Maxwell, em Vila Isabel. Das 10h às 18h, a partir de 4 horas depois do pedido.</p>
         </div>
         <div class="delivery-option-price">Grátis</div>
       </div>
@@ -967,10 +967,8 @@
           </div>
           <div class="form-error" id="err-retirante">Escolha quem vai retirar o pedido.</div>
         </div>
-        <div class="form-group" id="retira-app-wrap" style="display:none;">
-          <label class="form-label">Dados do motorista (nome, placa ou app)</label>
-          <input type="text" class="form-input" id="retiraApp" placeholder="Ex.: Uber Moto – João – placa ABC1D23" maxlength="120">
-          <div style="font-size:12px;color:var(--muted);margin-top:6px;">Se ainda não souber, pode mandar depois pelo WhatsApp. O motorista deve informar o número do pedido.</div>
+        <div class="lj-retirada-box" id="retira-app-wrap" style="display:none;">
+          🚗 <strong>Por gentileza, confirme conosco via WhatsApp antes de pedir a corrida.</strong>
         </div>
       </div>
 
@@ -1270,7 +1268,7 @@ var LJ_CARTEIRA          = 'LOJINHA'; // carteira de cashback da lojinha (separa
 var LJ_CORTE_HORA        = 18;    // pedido até 18h entra na rota a partir do dia seguinte; depois, a partir de D+2
 var LJ_ROTA_DIAS_BUSCA   = 28;    // procura a próxima rota até 4 semanas à frente
 var LJ_RETIRADA = {
-  endereco: 'Rua Maxwell, 418A – Vila Isabel, Rio de Janeiro',
+  endereco: 'Rua Maxwell – Vila Isabel, Rio de Janeiro', // sem o número: o endereço completo vai no WhatsApp e no painel, depois do pagamento
   horasPreparo: 4,                // pronto para retirada 4 h depois do pedido
   abre: 10, fecha: 18,            // horário de atendimento da sede
   margemMin: 30,                  // só oferece um horário se houver ao menos 30 min antes de fechar
@@ -1328,7 +1326,6 @@ var order = {
   growlers: {}, garrafas: {}, acessorios: {},
   modo: '',             // 'rota' | 'retirada'
   retirante: '',        // 'cliente' | 'aplicativo'
-  retiraApp: '',
   freteExtra: 0,
   dataEntrega: '',      // yyyy-mm-dd (rota: dia da rota; retirada: dia em que fica pronto)
   horaRetirada: '',     // HH:MM (só retirada)
@@ -1850,7 +1847,7 @@ function ljSelecionarModo(modo) {
     order.horaRetirada = r ? r.hora : '';
     document.getElementById('retirada-info').innerHTML = r
       ? '📍 <strong>' + mcEsc(LJ_RETIRADA.endereco) + '</strong><br>Seu pedido fica pronto <strong>' + mcEsc(ljDataLonga(r.data)) + ', a partir das ' + r.hora.replace(':00', 'h').replace(':', 'h') +
-        '</strong>. Atendimento das ' + LJ_RETIRADA.abre + 'h às ' + LJ_RETIRADA.fecha + 'h. Pode retirar você mesmo ou mandar um carro ou moto de aplicativo, informando o número do pedido.'
+        '</strong>. Atendimento das ' + LJ_RETIRADA.abre + 'h às ' + LJ_RETIRADA.fecha + 'h. O endereço completo vai no WhatsApp, junto com a confirmação do pagamento.'
       : '📍 <strong>' + mcEsc(LJ_RETIRADA.endereco) + '</strong><br>Combinaremos o horário da retirada pelo WhatsApp.';
     document.getElementById('cobertura-box').style.display = 'none';
   } else {
@@ -1977,7 +1974,6 @@ function ljContinuarEntrega() {
   order.complemento = document.getElementById('complemento').value.trim();
   order.bairro = document.getElementById('bairro').value.trim();
   order.cidadeEstado = document.getElementById('cidadeEstado').value.trim();
-  order.retiraApp = document.getElementById('retiraApp').value.trim();
   goToStep(3);
 }
 
@@ -2195,9 +2191,9 @@ function goToResumo() {
   document.getElementById('resumo-entrega-titulo').textContent = order.modo === 'retirada' ? 'Retirada' : 'Entrega';
   var e = '';
   if (order.modo === 'retirada') {
-    e += resumoItem('Onde', mcEsc(LJ_RETIRADA.endereco));
+    e += resumoItem('Onde', 'Nossa sede em Vila Isabel (endereço completo no WhatsApp, após o pagamento)');
     e += resumoItem('Quando', order.dataEntrega ? mcEsc(ljDataLonga(order.dataEntrega)) + ', a partir das ' + order.horaRetirada.replace(':00', 'h').replace(':', 'h') : 'A combinar pelo WhatsApp');
-    e += resumoItem('Quem retira', order.retirante === 'aplicativo' ? 'Carro/moto de aplicativo' + (order.retiraApp ? ' – ' + mcEsc(order.retiraApp) : '') : 'O próprio cliente');
+    e += resumoItem('Quem retira', order.retirante === 'aplicativo' ? 'Carro/moto de aplicativo (confirmar conosco no WhatsApp antes de pedir a corrida)' : 'O próprio cliente');
     e += resumoItem('Frete', 'Grátis');
   } else {
     e += resumoItem('Endereço', mcEsc(ljEnderecoCompleto()));
@@ -2255,7 +2251,7 @@ function montarResumoCompleto() {
   if (order.modo === 'retirada') {
     L.push('  - Modalidade: Retirada na sede (' + LJ_RETIRADA.endereco + ')');
     L.push('  - ' + ljTextoEntrega());
-    L.push('  - Quem retira: ' + (order.retirante === 'aplicativo' ? 'carro/moto de aplicativo' + (order.retiraApp ? ' (' + order.retiraApp + ')' : '') : 'o próprio cliente'));
+    L.push('  - Quem retira: ' + (order.retirante === 'aplicativo' ? 'carro/moto de aplicativo (cliente confirma no WhatsApp antes de pedir a corrida)' : 'o próprio cliente'));
   } else {
     L.push('  - Modalidade: Entrega na rota compartilhada');
     L.push('  - ' + ljTextoEntrega());
@@ -2414,7 +2410,7 @@ function copiarPixCopiaECola() {
 function irParaConfirmacaoFinal() {
   document.getElementById('conf-numero-pedido').textContent = order.numeroPedido;
   document.getElementById('conf-texto').textContent = (order.modo === 'retirada'
-    ? 'Seu pedido está registrado. ' + ljTextoEntrega().replace('Retirada na sede a partir de', 'Pode retirar a partir de') + ', na Rua Maxwell, 418A. '
+    ? 'Seu pedido está registrado. ' + ljTextoEntrega().replace('Retirada na sede a partir de', 'Pode retirar a partir de') + ', na nossa sede em Vila Isabel. O endereço completo vai no WhatsApp, junto com a confirmação do pagamento. '
     : 'Seu pedido está registrado. ' + ljTextoEntrega() + '. ') + 'Assim que o pagamento for confirmado, você recebe um e-mail avisando.';
   mcGuardarEmailPainel();
   goToStep(6);
