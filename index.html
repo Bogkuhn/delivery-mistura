@@ -4144,6 +4144,11 @@ function calcTotal() {
 // ============================================================
 var MC_ANV_VALOR = 25;
 var mcAnv = { chave: '', estado: '', resp: null, esperando: [] }; // estado: pendente | ok | erro
+// v1.1 (14/12/2026, caso MC-261214-1729-AP): se a resposta chegar DEPOIS que o
+// cliente já saiu da etapa de dados, ela ainda vale (até o pagamento). E um
+// erro na consulta gera uma nova tentativa automática.
+var mcAnvAtrasada = '';  // chave cuja resposta o cliente não esperou
+var mcAnvTentativas = {};
 
 function calcAniversarioBase() {
   return (order.extraCups || 0) * MC_PRECO_FARDO + calcLojaTotal();
@@ -4168,13 +4173,20 @@ function mcAnvDisparar(dados) {
   mcAnv = { chave: chave, estado: 'pendente', resp: null, esperando: [] };
   var terminar = function (estado, resp) {
     if (mcAnv.chave !== chave) return;
+    // Erro: tenta mais uma vez antes de desistir (sem soltar quem espera).
+    if (estado === 'erro' && !(mcAnvTentativas[chave] > 1)) {
+      mcAnvTentativas[chave] = (mcAnvTentativas[chave] || 1) + 1;
+      setTimeout(function () { if (mcAnv.chave === chave) enviar(); }, 1500);
+      return;
+    }
     mcAnv.estado = estado;
     mcAnv.resp = resp;
     var lista = mcAnv.esperando;
     mcAnv.esperando = [];
     lista.forEach(function (f) { f(); });
+    if (estado === 'ok' && mcAnvAtrasada === chave) mcAnvAplicarAtrasada(resp);
   };
-  fetch(MC_TRACK_URL, {
+  var enviar = function () { fetch(MC_TRACK_URL, {
     method: 'POST',
     body: JSON.stringify({ chave: MC_TRACK_CHAVE, acao: 'aniversario_consultar',
       dados: { documento: dados.doc, nascimento: dados.nasc, data_evento: dados.ev } }),
@@ -4182,7 +4194,21 @@ function mcAnvDisparar(dados) {
   })
     .then(function (r) { return r.json(); })
     .then(function (resp) { terminar(resp && resp.ok ? 'ok' : 'erro', resp); })
-    .catch(function () { terminar('erro', null); });
+    .catch(function () { terminar('erro', null); }); };
+  mcAnvTentativas[chave] = mcAnvTentativas[chave] || 1;
+  enviar();
+}
+
+// Resposta que chegou depois do "Continuar": aplica se o cliente ainda não
+// chegou ao pagamento (etapas Extras ou Resumo) e redesenha a tela.
+function mcAnvAplicarAtrasada(resp) {
+  mcAnvAtrasada = '';
+  if (!(resp && resp.elegivel && Number(resp.valor) > 0)) return;
+  var visivel = function (id) { var el = document.getElementById(id); return el && el.style.display !== 'none'; };
+  if (!visivel('step10') && !visivel('step6') && !visivel('step7')) return;
+  order.aniversario = { valor: Number(resp.valor) };
+  try { mcRenderExtras(); } catch (e) {}
+  if (visivel('step6') || visivel('step7')) { try { buildResumo(); } catch (e) {} }
 }
 
 /** Enquanto o cliente digita (etapa de dados): adianta a consulta. */
@@ -4227,6 +4253,7 @@ function mcConsultarAniversario(seguir) {
     feito = true;
     if (btn) { btn.disabled = false; btn.textContent = textoBtn; }
     aplicar();
+    if (mcAnv.chave === dados.chave && mcAnv.estado === 'pendente') mcAnvAtrasada = dados.chave;
     seguir();
   };
   mcAnv.esperando.push(fim);
