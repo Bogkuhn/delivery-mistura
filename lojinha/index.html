@@ -794,6 +794,29 @@
     .lj-retirada-box strong { color:var(--dark); }
     .lj-sub-opcoes { display:flex; gap:12px; margin-top:6px; }
     .lj-sub-opcoes .delivery-option { flex:1; padding:12px 14px; margin-bottom:0; }
+    /* Quantidade: botão grande "Adicionar" e, depois, − qtd + */
+    .lj-qtd { width:100%; margin-top:10px; }
+    .lj-add { width:100%; min-height:44px; border:none; border-radius:10px; background:var(--dark); color:#fff; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .lj-add:active { transform:scale(.97); }
+    .lj-stepper { display:none; align-items:center; justify-content:space-between; width:100%; min-height:44px; border-radius:10px; background:var(--dark); overflow:hidden; }
+    .lj-qtd.tem .lj-add { display:none; }
+    .lj-qtd.tem .lj-stepper { display:flex; }
+    .lj-step { width:48px; height:44px; border:none; background:transparent; color:var(--gold-light); font-size:26px; font-weight:700; line-height:1; cursor:pointer; font-family:inherit; touch-action:manipulation; }
+    .lj-step:active { background:rgba(255,255,255,.12); }
+    .lj-step-val { color:#fff; font-size:18px; font-weight:800; min-width:28px; text-align:center; }
+    .lj-barra-aviso.retirada { color:var(--gold-light); }
+    .delivery-option.lj-indisponivel { opacity:.6; }
+    .lj-rota-indisp { color:#B03A2E !important; font-weight:600; margin-top:6px; }
+    .lj-rota-indisp a { color:#B03A2E; text-decoration:underline; }
+    .lj-modal-fundo { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:2000; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .lj-modal { background:#fff; border-radius:16px; padding:24px 22px 18px; max-width:420px; width:100%; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.3); }
+    .lj-modal-icone { font-size:40px; }
+    .lj-modal h3 { font-family:'Playfair Display',serif; font-size:21px; color:var(--dark); margin:6px 0 10px; }
+    .lj-modal p { font-size:14px; color:var(--muted); line-height:1.55; margin-bottom:10px; }
+    .lj-modal p strong { color:var(--dark); }
+    .lj-modal-motivo { background:#FDF9F0; border:1px solid #E8D9B0; border-radius:10px; padding:8px 12px; color:#5A4A2A !important; font-size:13px !important; }
+    .lj-modal-btn { width:100%; margin-top:6px; }
+    .lj-modal-link { background:none; border:none; color:var(--muted); font-size:14px; text-decoration:underline; margin-top:12px; cursor:pointer; font-family:inherit; }
     @media (max-width: 580px) {
       .lj-hero h1 { font-size:24px; }
       .lj-sub-opcoes { flex-direction:column; }
@@ -850,7 +873,7 @@
       <h1>O chope da Mistura Clássica na sua geladeira 🍺</h1>
       <p>Garrafas de 500 ml e growlers de 1 litro, com entrega no Rio e em Niterói ou retirada na nossa sede.</p>
       <div class="lj-chips">
-        <span class="lj-chip">📦 Pedido mínimo de 6 litros</span>
+        <span class="lj-chip">🚚 Entrega a partir de 6 litros</span> <span class="lj-chip">🏠 Retirada sem mínimo</span>
         <span class="lj-chip">💸 3% off no PIX</span>
         <span class="lj-chip">💰 5% de cashback</span>
       </div>
@@ -892,6 +915,19 @@
     </div>
   </div>
 
+  <!-- Aviso: pedido só para retirada -->
+  <div class="lj-modal-fundo" id="lj-aviso-retirada" style="display:none;" onclick="if(event.target===this)ljFecharAvisoRetirada()">
+    <div class="lj-modal" role="dialog" aria-modal="true" aria-labelledby="lj-aviso-titulo">
+      <div class="lj-modal-icone">🏠</div>
+      <h3 id="lj-aviso-titulo">Este pedido é só para retirada na sede</h3>
+      <p>Para <strong>entrega</strong>, o pedido precisa ter no mínimo <strong>6 litros</strong>, com garrafas em fardo de 6 do mesmo rótulo ou caixa de 12.</p>
+      <p class="lj-modal-motivo" id="lj-aviso-motivo"></p>
+      <p>Retirando na nossa sede (Rua Maxwell, 418A – Vila Isabel, das 10h às 18h), pode levar a quantidade que quiser, sem frete.</p>
+      <button type="button" class="btn-primary lj-modal-btn" onclick="ljAceitarRetirada()">Seguir com retirada na sede</button>
+      <button type="button" class="lj-modal-link" onclick="ljFecharAvisoRetirada(); goToStep(1);">Ajustar o pedido para entrega</button>
+    </div>
+  </div>
+
   <!-- ===== ETAPA 2: ENTREGA ===== -->
   <div id="step2" class="step-content" style="display:none;">
     <div class="card">
@@ -903,6 +939,7 @@
         <div class="delivery-option-text">
           <h4>🚚 Entrega no seu endereço</h4>
           <p>Pela nossa rota de entregas. Você informa o endereço e vê na hora o frete e a previsão de entrega.</p>
+          <p class="lj-rota-indisp" id="lj-rota-indisp" style="display:none;">Indisponível para este pedido: a entrega pede no mínimo 6 litros (fardo de 6 garrafas do mesmo rótulo ou caixa de 12). <a href="#" onclick="goToStep(1); return false;">Ajustar o pedido</a></p>
         </div>
       </div>
       <div class="delivery-option" id="modo-retirada" onclick="ljSelecionarModo('retirada')">
@@ -1417,10 +1454,13 @@ function ljCard(tipo, g, sub, idPref, fn) {
     '<div class="growler-nome">' + mcEsc(g.nome) + '</div>' +
     '<div class="growler-estilo">' + mcEsc(sub) + '</div>' +
     '<div class="growler-preco">' + fmt(g.preco) + '</div>' +
-    '<div class="qty-control-sm">' +
-      '<button class="qty-btn-sm" aria-label="Tirar um" onclick="' + fn + '(\'' + g.id + '\',-1)">-</button>' +
-      '<span class="qty-val-sm" id="' + idPref + 'q_' + g.id + '">0</span>' +
-      '<button class="qty-btn-sm" aria-label="Pôr mais um" onclick="' + fn + '(\'' + g.id + '\',1)">+</button>' +
+    '<div class="lj-qtd" id="' + idPref + 'qtd_' + g.id + '">' +
+      '<button type="button" class="lj-add" onclick="' + fn + '(\'' + g.id + '\',1)">Adicionar</button>' +
+      '<div class="lj-stepper">' +
+        '<button type="button" class="lj-step" aria-label="Tirar um ' + mcEsc(g.nome) + '" onclick="' + fn + '(\'' + g.id + '\',-1)">−</button>' +
+        '<span class="lj-step-val" id="' + idPref + 'q_' + g.id + '">0</span>' +
+        '<button type="button" class="lj-step" aria-label="Pôr mais um ' + mcEsc(g.nome) + '" onclick="' + fn + '(\'' + g.id + '\',1)">+</button>' +
+      '</div>' +
     '</div></div>';
 }
 
@@ -1432,12 +1472,8 @@ function ljMontarGrades() {
 
 function ljMudar(mapa, id, delta) { mapa[id] = Math.max(0, (mapa[id] || 0) + delta); ljRenderProdutos(); }
 function changeGrowler(id, d)   { ljMudar(order.growlers, id, d); }
-// Garrafa: o "+" de um rótulo zerado já põe 6 (um fardo); depois, de 1 em 1 (para montar caixas).
-function changeGarrafa(id, d) {
-  var q = order.garrafas[id] || 0;
-  if (d > 0 && q === 0 && mcGarrafasEscolhidas().length === 0) d = 6;
-  ljMudar(order.garrafas, id, d);
-}
+// Garrafa: de 1 em 1 (na retirada pode levar 1 garrafa; na entrega, fardo de 6 ou caixa de 12).
+function changeGarrafa(id, d) { ljMudar(order.garrafas, id, d); }
 function changeAcessorio(id, d) { ljMudar(order.acessorios, id, d); }
 
 function ljAtualizarGrade(cat, mapa, pref) {
@@ -1447,10 +1483,16 @@ function ljAtualizarGrade(cat, mapa, pref) {
     if (el) el.textContent = q;
     var card = document.getElementById(pref + 'card_' + g.id);
     if (card) card.classList.toggle('sel', q > 0);
+    var box = document.getElementById(pref + 'qtd_' + g.id);
+    if (box) box.classList.toggle('tem', q > 0);
   });
 }
 
-// O que falta para o pedido poder seguir ('' = pode seguir)
+// Pedido abaixo das regras da ENTREGA (6 L, fardo/caixa, acessório sozinho) ainda pode
+// seguir como RETIRADA NA SEDE, desde que tenha algum item.
+function ljSoRetirada() { return calcLojaTotal() > 0 && !!ljProblemaProdutos(); }
+
+// O que falta para o pedido poder ser ENTREGUE ('' = pode ser entregue)
 function ljProblemaProdutos() {
   if (!mcGarrafasValidas()) {
     var t = ljQtd(mcGarrafasEscolhidas());
@@ -1485,17 +1527,36 @@ function ljRenderProdutos() {
 
   var litros = calcLitros();
   document.getElementById('lj-barra-total').textContent = fmt(calcLojaTotal());
-  document.getElementById('lj-barra-info').textContent = String(litros).replace('.', ',') + (litros === 1 ? ' litro' : ' litros') + ' no pedido · mínimo de ' + LJ_MIN_LITROS + ' L';
+  document.getElementById('lj-barra-info').textContent = String(litros).replace('.', ',') + (litros === 1 ? ' litro' : ' litros') + ' no pedido · entrega a partir de ' + LJ_MIN_LITROS + ' L';
   document.getElementById('lj-medidor').style.width = Math.min(100, litros / LJ_MIN_LITROS * 100) + '%';
   var prob = ljProblemaProdutos();
+  var vazio = calcLojaTotal() <= 0;
   var av = document.getElementById('lj-barra-aviso');
-  av.className = 'lj-barra-aviso' + (prob ? '' : ' ok');
-  av.textContent = prob || '✓ Pedido mínimo atingido. É só continuar.';
-  document.getElementById('btn-produtos-continuar').disabled = !!prob;
+  av.className = 'lj-barra-aviso' + (prob ? (vazio ? '' : ' retirada') : ' ok');
+  av.textContent = !prob ? '✓ Pedido mínimo para entrega atingido. É só continuar.'
+    : vazio ? prob
+    : '🏠 Assim, só retirada na sede. ' + prob.replace(/^Pedido mínimo/, 'Para entrega, pedido mínimo');
+  document.getElementById('btn-produtos-continuar').disabled = vazio;
 }
 
 function ljContinuarProdutos() {
-  if (ljProblemaProdutos()) { ljRenderProdutos(); return; }
+  if (calcLojaTotal() <= 0) { ljRenderProdutos(); return; }
+  if (ljSoRetirada()) { ljAbrirAvisoRetirada(); return; }
+  ljSeguirParaEntrega();
+}
+
+function ljAbrirAvisoRetirada() {
+  document.getElementById('lj-aviso-motivo').textContent = ljProblemaProdutos();
+  document.getElementById('lj-aviso-retirada').style.display = 'flex';
+}
+function ljFecharAvisoRetirada() { document.getElementById('lj-aviso-retirada').style.display = 'none'; }
+function ljAceitarRetirada() {
+  ljFecharAvisoRetirada();
+  ljSeguirParaEntrega();
+  ljSelecionarModo('retirada');
+}
+
+function ljSeguirParaEntrega() {
   if (!order.__iniciou) { order.__iniciou = true; mcTrack('lojinha_carrinho', { total: calcLojaTotal(), litros: calcLitros() }); }
   goToStep(2);
 }
@@ -1772,6 +1833,7 @@ function ljCalcularRetirada() {
 //  ETAPA 2 — ENTREGA
 // ============================================================
 function ljSelecionarModo(modo) {
+  if (modo === 'rota' && ljSoRetirada()) { ljAbrirAvisoRetirada(); return; }
   order.modo = modo;
   ['rota', 'retirada'].forEach(function (m) { document.getElementById('modo-' + m).classList.toggle('selected', m === modo); });
   document.getElementById('err-modo').style.display = 'none';
@@ -1887,6 +1949,7 @@ function buscarCep() {
 
 function ljContinuarEntrega() {
   if (!order.modo) { document.getElementById('err-modo').style.display = 'block'; return; }
+  if (order.modo === 'rota' && ljSoRetirada()) { ljAbrirAvisoRetirada(); return; }
   var ok = true;
   var req = function (id, errId) {
     var v = document.getElementById(id).value.trim();
@@ -2370,7 +2433,13 @@ function goToStep(n) {
   mcCurrentStep = n;
   document.body.classList.toggle('lj-etapa1', n === 1);
   if (n === 1) ljRenderProdutos();
-  if (n === 2 && order.modo === 'rota') ljAvaliarEndereco(true);
+  if (n === 2) {
+    var so = ljSoRetirada();
+    document.getElementById('modo-rota').classList.toggle('lj-indisponivel', so);
+    document.getElementById('lj-rota-indisp').style.display = so ? 'block' : 'none';
+    if (so && order.modo === 'rota') { order.modo = ''; document.getElementById('modo-rota').classList.remove('selected'); }
+    if (order.modo === 'rota') ljAvaliarEndereco(true);
+  }
   var pos = Math.min(n, 5);
   for (var k = 1; k <= 5; k++) {
     var d = document.getElementById('prog' + k);
