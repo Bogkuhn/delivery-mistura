@@ -445,6 +445,15 @@ function pnlRenderizarPedidos(pedidos) {
 function pnlCardPedido(p) {
   var sit = PNL_SITUACOES[p.situacao.codigo] || PNL_SITUACOES.em_analise;
   var evento = pnlFormatarEvento(p.dataEvento, p.horario);
+  // Lojinha (15/12/2026): a data é a da entrega na rota ou da retirada na sede.
+  if (p.lojinha) {
+    evento = p.dataEvento
+      ? (p.entrega === 'retirada' ? '🛍️ Lojinha · retirada a partir de ' : '🛍️ Lojinha · entrega prevista ') + pnlFormatarEvento(p.dataEvento, p.horario)
+      : '🛍️ Lojinha';
+  }
+  var enderecoTxt = (p.lojinha && p.entrega === 'retirada')
+    ? 'Retirada na nossa sede: Rua Maxwell, 418A – Vila Isabel (das 10h às 18h)'
+    : pnlEsc(p.endereco) + (p.bairro ? ', ' + pnlEsc(p.bairro) : '') + (p.cidade ? ' — ' + pnlEsc(p.cidade) : '');
   var itensHtml = (p.itens || []).map(function (i) { return '<li>' + pnlEsc(i) + '</li>'; }).join('');
   var pagamentoTexto = pnlTextoPagamento(p);
   var msgWa = encodeURIComponent('Olá! Estou entrando em contato sobre o meu pedido Nº ' + p.numero + '.');
@@ -462,8 +471,8 @@ function pnlCardPedido(p) {
         '<span class="pill" style="background:' + sit.fundo + ';color:' + sit.cor + ';">' + pnlEsc(p.situacao.rotulo) + '</span>' +
       '</div>' +
       (itensHtml ? '<div class="pedido-secao"><div class="pedido-secao-titulo">Itens</div><ul class="pedido-lista">' + itensHtml + '</ul></div>' : '') +
-      '<div class="pedido-secao"><div class="pedido-secao-titulo">Endereço</div><div class="pedido-endereco">' +
-        pnlEsc(p.endereco) + (p.bairro ? ', ' + pnlEsc(p.bairro) : '') + (p.cidade ? ' — ' + pnlEsc(p.cidade) : '') +
+      '<div class="pedido-secao"><div class="pedido-secao-titulo">' + ((p.lojinha && p.entrega === 'retirada') ? 'Retirada' : 'Endereço') + '</div><div class="pedido-endereco">' +
+        enderecoTxt +
       '</div></div>' +
       '<div class="pedido-rodape">' +
         '<div class="pedido-total">' + pagamentoTexto + '<strong>' + pnlBrl(p.total) + '</strong></div>' +
@@ -479,6 +488,14 @@ function pnlRenderizarCashback(lista) {
   if (!lista.length) { area.innerHTML = ''; return; }
   var varios = lista.length > 1;
   area.innerHTML = lista.map(function (c) {
+    if (c.carteira === 'LOJINHA') {
+      return '<section class="cashback" aria-label="Cashback da lojinha">' +
+        '<div class="cashback-titulo">💰 Seu cashback na Lojinha' + (varios ? ' — documento ' + pnlEsc(c.doc) : '') + '</div>' +
+        '<div class="cashback-valor">' + pnlBrl(c.valor) + '</div>' +
+        '<div class="cashback-texto">Desconto aplicado automaticamente na sua próxima compra na <a href="/lojinha/">lojinha</a> (5% do pedido ' + pnlEsc(c.origem) + ').</div>' +
+        '<div class="cashback-texto">Válido até <strong>' + pnlEsc(pnlDataBr(c.validade)) + '</strong>. Use o mesmo CPF/CNPJ e o mesmo e-mail ou telefone.</div>' +
+      '</section>';
+    }
     return '<section class="cashback" aria-label="Cashback">' +
       '<div class="cashback-titulo">💰 Seu cashback' + (c.nomeCarteira ? ' — ' + pnlEsc(c.nomeCarteira) : '') +
         (varios ? ' — documento ' + pnlEsc(c.doc) : '') + '</div>' +

@@ -1,0 +1,2480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!--
+    LOJINHA MISTURA CLÁSSICA — deliverymistura.com.br/lojinha/  (v1.0, dez/2026)
+    Garrafas de 500 ml, growlers de 1 L e acessórios para tomar em casa.
+    Mesmo backend do site de chope (Apps Script, MC_TRACK_URL), com
+    pagina = 'lojinha'. Rastreamento igual ao do site de chope (Consent Mode v2:
+    GTM e Google Ads em toda visita, sem cookies até o aceite; Meta Pixel só
+    após o aceite). O aceite de cookies é o mesmo do site de chope (mesmo domínio).
+  -->
+  <meta name="facebook-domain-verification" content="d4zhklmyqfyd3nq9b192u4aozqlab9" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lojinha Mistura Clássica – Garrafas e Growlers em casa</title>
+  <meta name="description" content="Garrafas de 500 ml e growlers de 1 litro da Mistura Clássica, com entrega no Rio e em Niterói ou retirada na nossa sede.">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mistura Clássica">
+  <meta property="og:title" content="Lojinha Mistura Clássica">
+  <meta property="og:description" content="Garrafas e growlers do seu chope favorito, entregues em casa.">
+  <meta property="og:image" content="https://deliverymistura.com.br/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://deliverymistura.com.br/lojinha/">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Lojinha Mistura Clássica">
+  <meta name="twitter:description" content="Garrafas e growlers do seu chope favorito, entregues em casa.">
+  <meta name="twitter:image" content="https://deliverymistura.com.br/og-image.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #C8922A;
+      --gold-light: #F0B840;
+      --dark: #1A0800;
+      --darker: #0D0400;
+      --cream: #FBF7EF;
+      --white: #FFFFFF;
+      --text: #1C1C1C;
+      --muted: #6B6B6B;
+      --border: #E5DDD0;
+      --green-wa: #25D366;
+      --green-wa-dark: #128C7E;
+      --danger: #C0392B;
+      --success: #27AE60;
+      --radius: 14px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.10);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Aptos', 'Plus Jakarta Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ========== HEADER ========== */
+    .site-header {
+      background: linear-gradient(135deg, var(--darker) 0%, #2C1000 60%, #1A0800 100%);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.4);
+    }
+    .site-logo { height: 160px; object-fit: contain; }
+    .header-tagline {
+      position: absolute;
+      right: 100px;
+      font-family: 'Aptos', 'Plus Jakarta Sans', sans-serif;
+      color: var(--gold);
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    /* ========== FAIXA "MEUS PEDIDOS" (acima do cabeçalho) ========== */
+    .mc-topbar {
+      background: var(--darker);
+      border-bottom: 1px solid rgba(200,146,42,0.25);
+      padding: 7px 24px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .mc-topbar-texto { color: rgba(255,255,255,0.55); }
+    .mc-topbar-link {
+      color: var(--gold-light);
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid rgba(240,184,64,0.45);
+      padding: 5px 14px;
+      border-radius: 30px;
+      white-space: nowrap;
+      transition: background .2s, color .2s;
+    }
+    .mc-topbar-link:hover { background: var(--gold); border-color: var(--gold); color: var(--white); }
+    @media (max-width: 580px) {
+      .mc-topbar { justify-content: center; padding: 7px 12px; }
+      .mc-topbar-texto { display: none; }
+    }
+    .age-gate-painel { margin-top: 26px; font-size: 13px; color: rgba(255,255,255,0.55); }
+    .age-gate-painel a { color: var(--gold-light); font-weight: 700; }
+
+    /* ========== PROGRESS BAR ========== */
+    .progress-container {
+      background: var(--dark);
+      padding: 16px 24px 14px;
+    }
+    .progress-steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .step-dot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+      position: relative;
+    }
+    .step-dot::before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: calc(-50% + 14px);
+      width: calc(100% - 28px);
+      height: 2px;
+      background: rgba(255,255,255,0.15);
+      z-index: 0;
+    }
+    .step-dot:first-child::before { display: none; }
+    .step-dot.done::before { background: var(--gold); }
+    .step-dot.active::before { background: var(--gold-light); }
+    .dot-circle {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      border: 2px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.4);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; z-index: 1;
+      transition: all 0.3s;
+    }
+    .step-dot.done .dot-circle {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: white;
+    }
+    .step-dot.active .dot-circle {
+      background: var(--gold-light);
+      border-color: var(--gold-light);
+      color: var(--dark);
+      box-shadow: 0 0 0 4px rgba(240,184,64,0.25);
+    }
+    .dot-label {
+      font-size: 10px;
+      color: rgba(255,255,255,0.35);
+      text-align: center;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .step-dot.active .dot-label { color: var(--gold-light); }
+    .step-dot.done .dot-label { color: rgba(255,255,255,0.6); }
+
+    /* ========== MAIN CONTENT ========== */
+    .main-content {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 32px 16px 120px;
+    }
+
+    /* ========== CARDS ========== */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--dark);
+      margin-bottom: 8px;
+    }
+    .card-subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    /* ========== OPTION CARDS ========== */
+    .option-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+    .option-grid.two-col { grid-template-columns: 1fr 1fr; }
+    .option-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      position: relative;
+    }
+    .option-card:hover { border-color: var(--gold); background: #FDF9F0; }
+    .option-card.selected {
+      border-color: var(--gold);
+      background: #FDF9F0;
+      box-shadow: 0 0 0 3px rgba(200,146,42,0.2);
+    }
+    .option-card-img {
+      width: 100%; height: 140px; object-fit: contain;
+      border-radius: 8px; margin-bottom: 12px;
+      background: transparent;
+      padding: 6px;
+    }
+    .option-card-icon { font-size: 36px; margin-bottom: 10px; display: block; }
+    .option-card-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--dark);
+      margin-bottom: 4px;
+    }
+    .option-card-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .incentivo-regra { font-size: 11px; font-weight: 400; margin-top: 2px; opacity: 0.85; }
+    .option-card-incentivo {
+      margin-top: 8px;
+      background: #E8F5E9;
+      color: #2E7D32;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .badge-recommended {
+      position: absolute;
+      top: -10px; right: 10px;
+      background: var(--gold);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ========== AGE GATE ========== */
+    #ageGate {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, var(--darker) 0%, #2C1000 50%, #1A0800 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .age-gate-box {
+      text-align: center;
+      padding: 48px 40px;
+      max-width: 420px;
+    }
+    .age-gate-logo { height: 240px; margin-bottom: 32px; }
+    .age-gate-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+    .age-gate-sub { color: rgba(255,255,255,0.6); font-size: 14px; margin-bottom: 36px; line-height: 1.6; }
+    .age-gate-buttons { display: flex; gap: 14px; justify-content: center; }
+    .btn-age-yes {
+      background: var(--gold);
+      color: white;
+      border: none;
+      padding: 14px 40px;
+      border-radius: 40px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+    .btn-age-yes:hover { background: var(--gold-light); transform: translateY(-2px); }
+    .btn-age-no {
+      background: transparent;
+      color: rgba(255,255,255,0.6);
+      border: 2px solid rgba(255,255,255,0.2);
+      padding: 14px 40px;
+      border-radius: 40px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-age-no:hover { border-color: rgba(255,255,255,0.4); }
+    #ageDenied { display: none; }
+    .age-denied-msg {
+      color: #E74C3C;
+      font-size: 16px;
+      line-height: 1.6;
+      margin-top: 20px;
+    }
+
+    /* ========== FORM ELEMENTS ========== */
+    .form-group { margin-bottom: 20px; }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+    .form-label .required { color: var(--danger); }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: 'Aptos', 'Plus Jakarta Sans', sans-serif;
+      color: var(--text);
+      background: white;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--gold);
+    }
+    .form-textarea { min-height: 100px; resize: vertical; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-error { font-size: 12px; color: var(--danger); margin-top: 4px; display: none; }
+
+    /* ========== BARREL COUNTER ========== */
+    .barrel-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FDFAF4;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+    }
+    .barrel-info { flex: 1; }
+    .barrel-name { font-weight: 700; font-size: 15px; }
+    .barrel-price { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .barrel-discount { font-size: 12px; color: var(--success); font-weight: 600; margin-top: 2px; }
+    .qty-control { display: flex; align-items: center; gap: 12px; }
+    .qty-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: white;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+      color: var(--dark);
+      line-height: 1;
+    }
+    .qty-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .qty-value { font-size: 20px; font-weight: 700; min-width: 32px; text-align: center; }
+
+    /* ========== ORDER SUMMARY BOX ========== */
+    .subtotal-box {
+      background: linear-gradient(135deg, var(--dark) 0%, #2C1000 100%);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-top: 20px;
+    }
+    .subtotal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.75);
+      font-size: 14px;
+    }
+    .subtotal-row:last-child { border-bottom: none; }
+    .subtotal-row.total {
+      padding-top: 14px;
+      color: var(--gold-light);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .subtotal-row .discount-tag { color: #7ED882; font-size: 12px; }
+
+    /* ========== DELIVERY OPTION ========== */
+    .delivery-option {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .delivery-option:hover { border-color: var(--gold); }
+    .delivery-option.selected { border-color: var(--gold); background: #FDF9F0; }
+    .delivery-option input[type="radio"] { display: none; }
+    .radio-circle {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all 0.2s;
+    }
+    .delivery-option.selected .radio-circle {
+      border-color: var(--gold);
+      background: var(--gold);
+    }
+    .radio-inner {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: white;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .delivery-option.selected .radio-inner { opacity: 1; }
+    .delivery-option-text h4 { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+    .delivery-option-text p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .delivery-option-price {
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 14px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    /* ========== CHECKBOX ========== */
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .checkbox-label input[type="checkbox"] { display: none; }
+    .custom-check {
+      width: 22px; height: 22px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .checkbox-label input:checked + .custom-check {
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+    .checkmark { color: white; font-size: 14px; opacity: 0; transition: opacity 0.15s; }
+    .checkbox-label input:checked + .custom-check .checkmark { opacity: 1; }
+
+    /* ========== PAYMENT OPTIONS ========== */
+    .payment-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .payment-card:hover { border-color: var(--gold); }
+    .payment-card.selected { border-color: var(--gold); background: #FDF9F0; }
+    .payment-icon { font-size: 32px; }
+    .payment-title { font-weight: 700; font-size: 16px; }
+    .payment-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    /* ========== BUTTONS ========== */
+    .btn-primary {
+      background: var(--gold);
+      color: white;
+      border: none;
+      padding: 15px 36px;
+      border-radius: 40px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(200,146,42,0.3); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 2px solid var(--border);
+      padding: 14px 30px;
+      border-radius: 40px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-whatsapp {
+      background: var(--green-wa);
+      color: white;
+      border: none;
+      padding: 16px 36px;
+      border-radius: 40px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .btn-whatsapp:hover { background: var(--green-wa-dark); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,211,102,0.3); }
+    .btn-row {
+      display: flex;
+      gap: 14px;
+      margin-top: 28px;
+      align-items: center;
+    }
+
+    /* ===== Caixa de cobertura / frete (etapa Endereço) ===== */
+    .mc-cob {
+      display: flex; gap: 12px; align-items: flex-start;
+      border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 13px 15px; margin-top: 4px; background: var(--white);
+    }
+    .mc-cob-icon { flex-shrink: 0; font-size: 20px; line-height: 1.2; }
+    .mc-cob-body { flex: 1; min-width: 0; }
+    .mc-cob-title { font-size: 14px; font-weight: 700; color: var(--dark); margin-bottom: 3px; }
+    .mc-cob-text { font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .mc-cob.is-ok   { border-color: #BFE6CC; background: #F3FBF6; }
+    .mc-cob.is-ok   .mc-cob-title { color: #1E8449; }
+    .mc-cob.is-warn { border-color: var(--gold); background: #FDF9F0; }
+    .mc-cob.is-warn .mc-cob-title { color: #9A6B12; }
+    .mc-cob.is-err  { border-color: #E9B8B2; background: #FDF4F3; }
+    .mc-cob.is-err  .mc-cob-title { color: #A93226; }
+
+    /* ========== FLOAT WHATSAPP ========== */
+    .float-wa {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 1000;
+      background: var(--green-wa);
+      color: white;
+      border-radius: 40px;
+      padding: 13px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+      transition: all 0.2s;
+    }
+    .float-wa:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(37,211,102,0.5); }
+
+    /* ========== SUMMARY ========== */
+    .summary-header {
+      background: linear-gradient(135deg, var(--darker) 0%, #2C1000 100%);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .summary-header h2 {
+      font-family: 'Playfair Display', serif;
+      color: var(--gold-light);
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+    .summary-header p { color: rgba(255,255,255,0.6); font-size: 14px; }
+    .summary-section {
+      background: white;
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .summary-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #F0EBE2;
+      font-size: 14px;
+    }
+    .summary-item:last-child { border-bottom: none; }
+    .summary-item .label { color: var(--muted); }
+    .summary-item .value { font-weight: 600; text-align: right; max-width: 55%; }
+    .total-final {
+      background: var(--dark);
+      border-radius: 12px;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+    }
+    .total-final .label { color: rgba(255,255,255,0.7); font-size: 14px; }
+    .total-final .value { color: var(--gold-light); font-size: 26px; font-weight: 900; font-family: 'Playfair Display', serif; }
+
+    /* ========== INFO BOX ========== */
+    .info-box {
+      background: #FDF9F0;
+      border: 1px solid #E8D9B0;
+      border-left: 4px solid var(--gold);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: #5A4A2A;
+      line-height: 1.6;
+      margin: 16px 0;
+    }
+    .special-beer-box {
+      background: linear-gradient(135deg, #0D0400 0%, #2C1000 100%);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 20px 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .special-beer-box .beer-icon { font-size: 28px; }
+    .special-beer-box p { color: rgba(255,255,255,0.85); font-size: 14px; line-height: 1.6; }
+    .special-beer-box strong { color: var(--gold-light); }
+
+
+    /* Lojinha (etapa Extras) — growlers */
+    .loja-secao { margin:22px 0 8px; }
+    .loja-titulo { font-weight:700; font-size:16px; color:var(--dark); margin-bottom:4px; }
+    .loja-sub { font-size:13px; color:var(--muted); margin-bottom:14px; line-height:1.5; }
+    .growler-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; }
+    .growler-card { background:var(--cream); border:1.5px solid var(--border); border-radius:14px; padding:12px 10px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px; transition:border-color .2s; }
+    .growler-card.sel { border-color:var(--gold); box-shadow:0 0 0 3px rgba(200,146,42,0.15); }
+    .growler-card img { height:150px; width:auto; object-fit:contain; margin-bottom:4px; }
+    .growler-nome { font-weight:700; font-size:14px; color:var(--dark); }
+    .growler-estilo { font-size:12px; color:var(--muted); }
+    .growler-preco { font-weight:700; font-size:15px; color:var(--gold); margin:2px 0 6px; }
+    .growler-card .qty-btn-sm { background:var(--dark); color:#fff; }
+    .growler-card .qty-val-sm { color:var(--dark); }
+    .loja-status { font-size:13px; color:var(--gold); font-weight:600; margin-top:12px; }
+    .growler-card.garrafa img { height:170px; }
+    .loja-regra { font-size:13px; color:var(--dark); background:var(--cream); border:1px dashed var(--border); border-radius:10px; padding:10px 12px; margin-bottom:14px; line-height:1.5; }
+    .loja-status.erro { color:#C0392B; }
+    /* Responsive */
+    @media (max-width: 580px) {
+      .option-grid { grid-template-columns: 1fr; }
+      .option-grid.two-col { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .card { padding: 22px 18px; }
+      .header-tagline { display: none; }
+      .progress-container { padding: 14px 8px 12px; }
+      .progress-steps { gap: 0; }
+      .dot-label {
+        display: block;
+        font-size: 8px;
+        letter-spacing: 0;
+        white-space: normal;
+        word-break: break-word;
+      }
+      .dot-circle { width: 24px; height: 24px; font-size: 11px; }
+      .step-dot::before { top: 12px; left: calc(-50% + 12px); width: calc(100% - 24px); }
+      .btn-row { flex-direction: column; align-items: stretch; }
+      .btn-row .btn-primary, .btn-row .btn-secondary { text-align: center; justify-content: center; }
+    }
+    /* ========== BANNER DE COOKIES (LGPD) ========== */
+    .cookie-banner {
+      position: fixed;
+      left: 16px; right: 16px; bottom: 16px;
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--dark);
+      color: rgba(255,255,255,0.85);
+      border: 1px solid rgba(240,184,64,0.35);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.45);
+      padding: 18px 20px;
+      z-index: 99999;
+      display: none;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .cookie-banner.show { display: block; animation: cookieUp 0.35s ease; }
+    @keyframes cookieUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .cookie-banner h4 {
+      font-family: 'Playfair Display', serif;
+      color: var(--gold-light);
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+    .cookie-banner a { color: var(--gold-light); text-decoration: underline; }
+    .cookie-actions {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .cookie-btn {
+      flex: 1 1 auto;
+      min-width: 130px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+    }
+    .cookie-btn-accept { background: var(--gold-light); color: var(--dark); }
+    .cookie-btn-accept:hover { background: var(--gold); }
+    .cookie-btn-reject { background: transparent; color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.3); }
+    .cookie-btn-reject:hover { background: rgba(255,255,255,0.08); }
+    .site-footer {
+      background: var(--darker);
+      color: rgba(255,255,255,0.55);
+      text-align: center;
+      padding: 22px 16px;
+      font-size: 13px;
+    }
+    .site-footer a { color: rgba(255,255,255,0.75); text-decoration: underline; }
+    .footer-legal { margin-top: 12px; font-size: 12px; line-height: 1.55; color: rgba(255,255,255,0.42); }
+    .footer-legal strong { color: rgba(255,255,255,0.62); font-weight: 600; }
+    @media (max-width: 580px) {
+      .cookie-banner { font-size: 13px; padding: 16px; }
+      .cookie-btn { min-width: 0; }
+    }
+    .lj-etapa1 .float-wa { bottom: 150px; }
+
+
+    /* ========== LOJINHA ========== */
+    .site-logo { height: 120px; }
+    .lj-hero { text-align:center; margin: 4px 0 22px; }
+    .lj-hero h1 { font-family:'Playfair Display',serif; font-size:30px; font-weight:900; color:var(--dark); line-height:1.2; }
+    .lj-hero p { color:var(--muted); font-size:14px; margin-top:8px; line-height:1.6; }
+    .lj-chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; }
+    .lj-chip { background:var(--white); border:1px solid var(--border); border-radius:30px; padding:6px 12px; font-size:12.5px; color:var(--dark); }
+    .lj-barra {
+      position: sticky; bottom: 0; z-index: 900;
+      background: linear-gradient(135deg, var(--dark) 0%, #2C1000 100%);
+      color: rgba(255,255,255,0.85);
+      border-radius: 14px 14px 0 0;
+      padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+      margin: 0 -16px;
+      box-shadow: 0 -6px 24px rgba(0,0,0,0.25);
+    }
+    .lj-barra-linha { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .lj-barra-total { color:var(--gold-light); font-size:20px; font-weight:800; }
+    .lj-barra-info { font-size:12.5px; color:rgba(255,255,255,0.7); margin-top:2px; }
+    .lj-barra-aviso { font-size:12.5px; color:#F5B7A8; margin-top:8px; line-height:1.45; }
+    .lj-barra-aviso.ok { color:#9BE0A8; }
+    .lj-medidor { height:6px; background:rgba(255,255,255,0.12); border-radius:6px; margin-top:10px; overflow:hidden; }
+    .lj-medidor > div { height:100%; background:var(--gold-light); width:0; transition:width .25s; }
+    .lj-barra .btn-primary { padding:12px 22px; white-space:nowrap; }
+    .lj-barra .btn-primary[disabled] { opacity:.45; cursor:not-allowed; transform:none; box-shadow:none; }
+    .lj-previsao { margin-top:14px; border-radius:12px; padding:14px 16px; background:#F3FBF6; border:1.5px solid #BFE6CC; }
+    .lj-previsao-titulo { font-weight:800; color:#1E8449; font-size:15px; }
+    .lj-previsao-texto { font-size:13px; color:var(--muted); margin-top:4px; line-height:1.5; }
+    .lj-retirada-box { background:#FDF9F0; border:1px solid #E8D9B0; border-radius:12px; padding:14px 16px; margin:4px 0 18px; font-size:13.5px; line-height:1.6; color:#5A4A2A; }
+    .lj-retirada-box strong { color:var(--dark); }
+    .lj-sub-opcoes { display:flex; gap:12px; margin-top:6px; }
+    .lj-sub-opcoes .delivery-option { flex:1; padding:12px 14px; margin-bottom:0; }
+    @media (max-width: 580px) {
+      .lj-hero h1 { font-size:24px; }
+      .lj-sub-opcoes { flex-direction:column; }
+      .lj-barra .btn-primary { padding:11px 16px; font-size:14px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========== AGE GATE ========== -->
+<div id="ageGate">
+  <div class="age-gate-box">
+    <img class="age-gate-logo" src="/lojinha/img/logo.webp" alt="Mistura Clássica Cervejaria" onerror="this.style.display='none'">
+    <h1 class="age-gate-title">Bem-vindo à Lojinha!</h1>
+    <p class="age-gate-sub">Para acessar nosso site, confirme que você tem <strong>18 anos ou mais</strong>. O consumo de bebidas alcoólicas é proibido para menores de idade.</p>
+    <div id="ageContent">
+      <div class="age-gate-buttons">
+        <button class="btn-age-yes" onclick="confirmAge(true)">Sim, tenho 18+</button>
+        <button class="btn-age-no" onclick="confirmAge(false)">Não</button>
+      </div>
+      <p class="age-gate-painel">Já fez um pedido? <a href="/painel.html">Acompanhe aqui</a></p>
+    </div>
+    <div id="ageDenied" class="age-denied-msg">
+      ⛔ Acesso não permitido.<br>Este site é destinado apenas a maiores de 18 anos.
+    </div>
+  </div>
+</div>
+
+<div class="mc-topbar">
+  <span class="mc-topbar-texto">Vai dar uma festa? Conheça o <a href="/" style="color:var(--gold-light);">delivery de chope</a> ·</span>
+  <a class="mc-topbar-link" href="/painel.html" onclick="mcAbrirPainel(); return false;">📦 Meus pedidos</a>
+</div>
+
+<header class="site-header">
+  <img class="site-logo" src="/lojinha/img/logo.webp" alt="Mistura Clássica Cervejaria" onerror="this.alt='Mistura Clássica'">
+  <span class="header-tagline">Lojinha · garrafas e growlers</span>
+</header>
+
+<div class="progress-container" id="progressBar">
+  <div class="progress-steps">
+    <div class="step-dot active" id="prog1"><div class="dot-circle">1</div><div class="dot-label">Produtos</div></div>
+    <div class="step-dot" id="prog2"><div class="dot-circle">2</div><div class="dot-label">Entrega</div></div>
+    <div class="step-dot" id="prog3"><div class="dot-circle">3</div><div class="dot-label">Seus Dados</div></div>
+    <div class="step-dot" id="prog4"><div class="dot-circle">4</div><div class="dot-label">Resumo</div></div>
+    <div class="step-dot" id="prog5"><div class="dot-circle">✓</div><div class="dot-label">Pagamento</div></div>
+  </div>
+</div>
+
+<main class="main-content">
+
+  <!-- ===== ETAPA 1: PRODUTOS ===== -->
+  <div id="step1" class="step-content">
+    <div class="lj-hero">
+      <h1>O chope da Mistura Clássica na sua geladeira 🍺</h1>
+      <p>Garrafas de 500 ml e growlers de 1 litro, com entrega no Rio e em Niterói ou retirada na nossa sede.</p>
+      <div class="lj-chips">
+        <span class="lj-chip">📦 Pedido mínimo de 6 litros</span>
+        <span class="lj-chip">💸 3% off no PIX</span>
+        <span class="lj-chip">💰 5% de cashback</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="loja-secao" style="margin-top:0;">
+        <div class="loja-titulo">🍺 Growlers de 1 litro</div>
+        <div class="loja-sub">Seu chope favorito em growler, envasado à contra-pressão. Consumo recomendado em até 14 dias.</div>
+        <div class="growler-grid" id="growler-grid"></div>
+        <div class="loja-status" id="growler-status"></div>
+      </div>
+
+      <div class="loja-secao">
+        <div class="loja-titulo">🍾 Garrafas de 500 ml</div>
+        <div class="loja-regra">📦 Vendidas em <strong>fardos de 6 garrafas do mesmo rótulo</strong> ou em <strong>caixas sortidas de 12</strong> (misture os rótulos como quiser).</div>
+        <div class="growler-grid" id="garrafa-grid"></div>
+        <div class="loja-status" id="garrafa-status"></div>
+      </div>
+
+      <div class="loja-secao">
+        <div class="loja-titulo">🎁 Acessórios Mistura Clássica</div>
+        <div class="loja-sub">Para acompanhar o seu pedido de garrafas ou growlers.</div>
+        <div class="growler-grid" id="acessorio-grid"></div>
+        <div class="loja-status" id="acessorio-status"></div>
+      </div>
+    </div>
+
+    <div class="lj-barra" id="lj-barra">
+      <div class="lj-barra-linha">
+        <div>
+          <div class="lj-barra-total" id="lj-barra-total">R$ 0,00</div>
+          <div class="lj-barra-info" id="lj-barra-info">0 litro no pedido</div>
+        </div>
+        <button class="btn-primary" id="btn-produtos-continuar" onclick="ljContinuarProdutos()">Continuar →</button>
+      </div>
+      <div class="lj-medidor"><div id="lj-medidor"></div></div>
+      <div class="lj-barra-aviso" id="lj-barra-aviso"></div>
+    </div>
+  </div>
+
+  <!-- ===== ETAPA 2: ENTREGA ===== -->
+  <div id="step2" class="step-content" style="display:none;">
+    <div class="card">
+      <h2 class="card-title">Entrega ou retirada? 📍</h2>
+      <p class="card-subtitle">Escolha como quer receber o seu pedido.</p>
+
+      <div class="delivery-option" id="modo-rota" onclick="ljSelecionarModo('rota')">
+        <div class="radio-circle"><div class="radio-inner"></div></div>
+        <div class="delivery-option-text">
+          <h4>🚚 Entrega no seu endereço</h4>
+          <p>Pela nossa rota de entregas. Você informa o endereço e vê na hora o frete e a previsão de entrega.</p>
+        </div>
+      </div>
+      <div class="delivery-option" id="modo-retirada" onclick="ljSelecionarModo('retirada')">
+        <div class="radio-circle"><div class="radio-inner"></div></div>
+        <div class="delivery-option-text">
+          <h4>🏠 Retirar na nossa sede</h4>
+          <p>Sem frete. Rua Maxwell, 418A – Vila Isabel, das 10h às 18h, a partir de 4 horas depois do pedido.</p>
+        </div>
+        <div class="delivery-option-price">Grátis</div>
+      </div>
+
+      <div id="retirada-box" style="display:none;">
+        <div class="lj-retirada-box" id="retirada-info"></div>
+        <div class="form-group">
+          <label class="form-label">Quem vai retirar? <span class="required">*</span></label>
+          <div class="lj-sub-opcoes">
+            <div class="delivery-option" id="retira-cliente" onclick="ljSelecionarRetirante('cliente')">
+              <div class="radio-circle"><div class="radio-inner"></div></div>
+              <div class="delivery-option-text"><h4>Eu mesmo</h4></div>
+            </div>
+            <div class="delivery-option" id="retira-app" onclick="ljSelecionarRetirante('aplicativo')">
+              <div class="radio-circle"><div class="radio-inner"></div></div>
+              <div class="delivery-option-text"><h4>Carro ou moto de aplicativo</h4></div>
+            </div>
+          </div>
+          <div class="form-error" id="err-retirante">Escolha quem vai retirar o pedido.</div>
+        </div>
+        <div class="form-group" id="retira-app-wrap" style="display:none;">
+          <label class="form-label">Dados do motorista (nome, placa ou app)</label>
+          <input type="text" class="form-input" id="retiraApp" placeholder="Ex.: Uber Moto – João – placa ABC1D23" maxlength="120">
+          <div style="font-size:12px;color:var(--muted);margin-top:6px;">Se ainda não souber, pode mandar depois pelo WhatsApp. O motorista deve informar o número do pedido.</div>
+        </div>
+      </div>
+
+      <div id="endereco-box" style="display:none;">
+        <hr style="border:none;border-top:1px solid var(--border);margin:22px 0;">
+        <h3 style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:6px;" id="endereco-titulo">Endereço de entrega</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;" id="endereco-sub">Informe o CEP para ver se atendemos o seu endereço.</p>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">CEP <span class="required">*</span></label>
+            <input type="text" class="form-input" id="cep" placeholder="00000-000" inputmode="numeric" oninput="maskCep(this)" onblur="buscarCep()" maxlength="9">
+            <div class="form-error" id="err-cep">CEP inválido.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Número <span class="required">*</span></label>
+            <input type="text" class="form-input" id="numero" placeholder="Nº">
+            <div class="form-error" id="err-num">Número é obrigatório.</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Logradouro <span class="required">*</span></label>
+          <input type="text" class="form-input" id="logradouro" placeholder="Rua, Avenida...">
+          <div class="form-error" id="err-logradouro">Logradouro é obrigatório.</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Bairro <span class="required">*</span></label>
+            <input type="text" class="form-input" id="bairro" placeholder="Bairro" onblur="ljAvaliarEndereco()">
+            <div class="form-error" id="err-bairro">Bairro é obrigatório.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cidade / Estado</label>
+            <input type="text" class="form-input" id="cidadeEstado" placeholder="Cidade – UF" onblur="ljAvaliarEndereco()">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Complemento</label>
+          <input type="text" class="form-input" id="complemento" placeholder="Apto, bloco, referência...">
+        </div>
+
+        <div id="cobertura-box" class="mc-cob" style="display:none;">
+          <div class="mc-cob-icon" id="cobertura-icon">🚚</div>
+          <div class="mc-cob-body">
+            <div class="mc-cob-title" id="cobertura-title"></div>
+            <div class="mc-cob-text" id="cobertura-text"></div>
+          </div>
+        </div>
+      </div>
+      <div class="form-error" id="err-modo" style="margin-top:6px;">Escolha entre entrega e retirada.</div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="goToStep(1)">← Voltar</button>
+        <button class="btn-primary" onclick="ljContinuarEntrega()">Continuar →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ETAPA 3: SEUS DADOS ===== -->
+  <div id="step3" class="step-content" style="display:none;">
+    <div class="card">
+      <h2 class="card-title">Seus Dados 📋</h2>
+      <p class="card-subtitle">Precisamos de algumas informações para registrar o pedido.</p>
+
+      <div class="form-group">
+        <label class="form-label">Tipo de Cadastro <span class="required">*</span></label>
+        <div style="display:flex;gap:12px;">
+          <div class="delivery-option selected" id="tipo-cpf" onclick="selectTipoCadastro('cpf')" style="flex:1;padding:12px 14px;">
+            <div class="radio-circle"><div class="radio-inner"></div></div>
+            <div class="delivery-option-text"><h4>Pessoa Física (CPF)</h4></div>
+          </div>
+          <div class="delivery-option" id="tipo-cnpj" onclick="selectTipoCadastro('cnpj')" style="flex:1;padding:12px 14px;">
+            <div class="radio-circle"><div class="radio-inner"></div></div>
+            <div class="delivery-option-text"><h4>Pessoa Jurídica (CNPJ)</h4></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" id="label-nome">Nome Completo <span class="required">*</span></label>
+          <input type="text" class="form-input" id="nome" placeholder="Seu nome completo" autocomplete="name">
+          <div class="form-error" id="err-nome">Digite seu nome completo (nome e sobrenome).</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="label-doc">CPF <span class="required">*</span></label>
+          <input type="text" class="form-input" id="documento" placeholder="000.000.000-00" inputmode="numeric" oninput="maskDoc(this)" maxlength="18">
+          <div class="form-error" id="err-doc">Documento inválido.</div>
+        </div>
+      </div>
+
+      <div class="form-group" id="nascimento-group">
+        <label class="form-label">Data de Nascimento <span class="required">*</span></label>
+        <input type="date" class="form-input" id="dataNascimento" max="">
+        <div class="form-error" id="err-nasc">Data de nascimento é obrigatória.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Telefone / WhatsApp <span class="required">*</span></label>
+        <input type="tel" class="form-input" id="telefone" placeholder="(21) 9 0000-0000" oninput="maskTel(this)" maxlength="16" autocomplete="tel">
+        <div class="form-error" id="err-tel">Telefone é obrigatório.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">E-mail <span class="required">*</span></label>
+        <input type="email" class="form-input" id="email" placeholder="seuemail@exemplo.com" autocomplete="email">
+        <div class="form-error" id="err-email">Informe um e-mail válido.</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px;">Enviamos para ele a confirmação do pedido e o acesso para você acompanhar tudo em "Meus pedidos".</div>
+      </div>
+
+      <div class="form-group" style="margin-top:20px;">
+        <label class="form-label">Observações</label>
+        <textarea class="form-textarea" id="observacoes" placeholder="Alguma instrução para a entrega, portaria, ponto de referência..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="goToStep(2)">← Voltar</button>
+        <button class="btn-primary" id="btn-dados-continuar" onclick="ljContinuarDados()">Ver resumo →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ETAPA 4: RESUMO ===== -->
+  <div id="step4" class="step-content" style="display:none;">
+    <div class="summary-header">
+      <h2>🍺 Resumo do Pedido</h2>
+      <p>Confira tudo antes de pagar</p>
+    </div>
+
+    <div class="summary-section" style="text-align:center;">
+      <div class="summary-section-title">Número do Pedido</div>
+      <div id="resumo-numero" style="font-size:22px;font-weight:700;letter-spacing:1px;color:var(--gold);margin-top:4px;">—</div>
+    </div>
+
+    <div class="summary-section">
+      <div class="summary-section-title">Itens</div>
+      <div id="resumo-itens"></div>
+    </div>
+
+    <div class="summary-section">
+      <div class="summary-section-title" id="resumo-entrega-titulo">Entrega</div>
+      <div id="resumo-entrega"></div>
+    </div>
+
+    <div class="summary-section">
+      <div class="summary-section-title">Dados do Cliente</div>
+      <div id="resumo-dados"></div>
+    </div>
+
+    <div class="summary-section" id="resumo-cashback-section" style="display:none;">
+      <div class="summary-section-title" style="color:#1E6B3C;">💰 Cashback</div>
+      <div id="resumo-cashback"></div>
+    </div>
+
+    <div class="total-final">
+      <span class="label">Total do Pedido</span>
+      <span class="value" id="resumo-total">R$ 0,00</span>
+    </div>
+    <div style="font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px;">No PIX, 3% de desconto: <strong id="resumo-total-pix">—</strong></div>
+
+    <div id="resumo-cashback-ganho" style="display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:#E8F5EC;border:1px solid #BFE0C9;color:#1E6B3C;font-weight:700;font-size:14px;text-align:center;line-height:1.4;"></div>
+
+    <div class="info-box">ℹ️ Se algum item estiver em falta no estoque, avisamos pelo WhatsApp antes da entrega para trocar ou estornar.</div>
+
+    <div class="btn-row" style="justify-content:center;flex-direction:column;align-items:center;margin-top:18px;">
+      <button class="btn-primary" onclick="iniciarFluxoPagamento()" style="min-width:220px;font-size:17px;">💳 Pagar</button>
+      <button class="btn-secondary" onclick="goToStep(1)" style="margin-top:12px;">← Editar Pedido</button>
+    </div>
+  </div>
+
+  <!-- ===== ETAPA 5: PAGAMENTO ===== -->
+  <div id="step5" class="step-content" style="display:none;">
+    <div class="card">
+      <h2 class="card-title">Pagamento 💳</h2>
+      <p class="card-subtitle">Pedido <strong id="pag-numero-pedido">—</strong> registrado. Escolha como prefere pagar.</p>
+
+      <div id="pag-escolha">
+        <div class="payment-card selected" id="pag-pix" onclick="selecionarFormaPagamentoFinal('pix')">
+          <div class="payment-icon">💸</div>
+          <div>
+            <div class="payment-title">PIX</div>
+            <div class="payment-desc">QR Code exibido aqui mesmo, sem sair do site. <strong>3% de desconto.</strong></div>
+          </div>
+        </div>
+        <div class="payment-card" id="pag-cartao" onclick="selecionarFormaPagamentoFinal('cartao')">
+          <div class="payment-icon">💳</div>
+          <div>
+            <div class="payment-title">Cartão de Crédito</div>
+            <div class="payment-desc">Você será direcionado para a página segura de pagamento. Parcelamento em até 3x sem juros, com parcela mínima de R$ 200.</div>
+          </div>
+        </div>
+
+        <div class="total-final" style="margin-top:16px;">
+          <span class="label">Valor a pagar</span>
+          <span class="value" id="pag-valor-final">R$ 0,00</span>
+        </div>
+
+        <div class="btn-row" style="margin-top:20px;">
+          <button class="btn-secondary" onclick="goToStep(4)">← Voltar</button>
+          <button class="btn-primary" id="pag-btn-confirmar" onclick="confirmarPagamento()">Continuar →</button>
+        </div>
+      </div>
+
+      <div id="pag-carregando" style="display:none;text-align:center;padding:30px 0;">
+        <p>Gerando sua cobrança, aguarde um instante…</p>
+      </div>
+
+      <div id="pag-erro" class="form-error" style="display:none;text-align:center;margin-top:16px;"></div>
+
+      <div id="pag-pix-resultado" style="display:none;text-align:center;padding:10px 0;">
+        <p style="margin-bottom:12px;">Escaneie o QR Code no app do seu banco, ou copie o código abaixo:</p>
+        <img id="pag-pix-qrcode" src="" alt="QR Code PIX" style="max-width:260px;width:100%;border:1px solid var(--border);border-radius:8px;">
+        <div style="margin:16px 0;">
+          <textarea id="pag-pix-copiaecola" readonly style="width:100%;min-height:70px;font-size:12px;padding:8px;border-radius:6px;border:1px solid var(--border);"></textarea>
+        </div>
+        <button class="btn-secondary" onclick="copiarPixCopiaECola()">📋 Copiar código PIX</button>
+        <p style="font-size:12px;color:var(--muted);margin-top:16px;">Assim que o pagamento for confirmado, você recebe a confirmação por e-mail.</p>
+        <div class="btn-row" style="justify-content:center;margin-top:16px;">
+          <button class="btn-primary" onclick="irParaConfirmacaoFinal()">Já paguei / Continuar →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ETAPA 6: CONFIRMAÇÃO ===== -->
+  <div id="step6" class="step-content" style="display:none;">
+    <div class="card" style="text-align:center;">
+      <h2 class="card-title">Pedido Confirmado! 🎉</h2>
+      <div class="summary-section" style="text-align:center;">
+        <div class="summary-section-title">Número do Pedido</div>
+        <div style="font-size:22px;font-weight:700;letter-spacing:1px;color:var(--gold);margin-top:4px;" id="conf-numero-pedido">—</div>
+      </div>
+      <p style="margin:18px 0;" id="conf-texto">Seu pedido está registrado. Assim que o pagamento for confirmado, você recebe um e-mail avisando.</p>
+      <p style="color:var(--muted);font-size:13px;">Você pode acompanhar a situação do pedido a qualquer momento em "Meus pedidos", entrando com o seu e-mail.</p>
+      <div class="btn-row" style="justify-content:center;flex-direction:column;align-items:center;margin-top:20px;gap:12px;">
+        <button type="button" class="btn-primary" onclick="mcAbrirPainel()" style="min-width:240px;">📦 Acompanhar meu pedido</button>
+        <a href="https://wa.me/5521973635340" target="_blank" rel="noopener" class="btn-whatsapp">Falar no WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<a href="https://wa.me/5521973635340?text=Olá!%20Tenho%20uma%20dúvida%20sobre%20a%20Lojinha%20Mistura%20Clássica."
+   class="float-wa" id="float-wa" target="_blank" rel="noopener" onclick="mcTrack('whatsapp_duvida', {})">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  Dúvidas? WhatsApp
+</a>
+
+<footer class="site-footer">
+  © <span id="footer-year"></span> Cervejaria Mistura Clássica ·
+  <a href="/politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> ·
+  <a href="#" onclick="abrirPreferenciasCookies(); return false;">Preferências de cookies</a>
+  <div class="footer-legal">
+    <strong>Beer Flow Distribuidora LTDA</strong> · CNPJ 28.932.601/0001-51 · Rua Maxwell, 418A – Vila Isabel, Rio de Janeiro
+  </div>
+</footer>
+
+<div class="cookie-banner" id="cookieBanner" role="dialog" aria-live="polite" aria-label="Aviso de cookies">
+  <h4>🍪 Sua privacidade</h4>
+  <div>
+    Usamos cookies e tecnologias semelhantes (Google e Meta/Facebook) para medir o
+    desempenho do site e melhorar nossos anúncios. Eles só são ativados com a sua
+    autorização. Os dados necessários para processar e entregar o seu pedido são
+    tratados conforme nossa
+    <a href="/politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.
+  </div>
+  <div class="cookie-actions">
+    <button class="cookie-btn cookie-btn-reject" onclick="recusarCookies()">Recusar</button>
+    <button class="cookie-btn cookie-btn-accept" onclick="aceitarCookies()">Aceitar cookies</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  LOJINHA MISTURA CLÁSSICA — v1.0 (dez/2026)
+//  Fluxo: Produtos → Entrega (rota ou retirada) → Seus Dados → Resumo →
+//  Pagamento (PIX -3% ou cartão, via Asaas) → Confirmação.
+//  Backend: o MESMO Apps Script do site de chope (pagina = 'lojinha').
+// ============================================================
+var WHATSAPP_NUMBER = '5521973635340';
+
+var MC_TRACK_URL   = 'https://script.google.com/macros/s/AKfycbyScvkqB0NT6nzM9boOhPeER2KB17UU1x5esPvu2n6sT_hlmJ0dIclOf_RgU7lvLaYZ/exec';
+var MC_TRACK_CHAVE = 'mistura-2026'; // igual à CHAVE_SECRETA do Apps Script
+var MC_PAGINA      = 'lojinha';      // vai na coluna "Página": é por ela que o backend reconhece a lojinha
+
+// ------------------------------------------------------------
+//  REGRAS DA LOJINHA (mude aqui)
+// ------------------------------------------------------------
+var LJ_MIN_LITROS        = 6;     // pedido mínimo: 6 litros (growler = 1 L, garrafa = 0,5 L)
+var LJ_LITROS_GROWLER    = 1;
+var LJ_LITROS_GARRAFA    = 0.5;
+var LJ_DESCONTO_PIX      = 0.03;  // 3% no PIX
+var LJ_CASHBACK_PCT      = 0.05;  // 5% (igual ao Cashback.gs)
+var LJ_CASHBACK_MESES    = 3;     // validade do cashback da lojinha (CB_VALIDADE_MESES_LOJINHA no Cashback.gs)
+var LJ_CARTEIRA          = 'LOJINHA'; // carteira de cashback da lojinha (separada do chope)
+var LJ_CORTE_HORA        = 18;    // pedido até 18h entra na rota a partir do dia seguinte; depois, a partir de D+2
+var LJ_ROTA_DIAS_BUSCA   = 28;    // procura a próxima rota até 4 semanas à frente
+var LJ_RETIRADA = {
+  endereco: 'Rua Maxwell, 418A – Vila Isabel, Rio de Janeiro',
+  horasPreparo: 4,                // pronto para retirada 4 h depois do pedido
+  abre: 10, fecha: 18,            // horário de atendimento da sede
+  margemMin: 30,                  // só oferece um horário se houver ao menos 30 min antes de fechar
+  dias: [1, 2, 3, 4, 5]           // dias de retirada: 0=dom ... 6=sáb (seg a sex)
+};
+// Municípios que a lojinha entrega (a planilha de bairros não tem coluna de município)
+var LJ_MUNICIPIOS = ['rio de janeiro', 'niteroi'];
+
+// Planilha de bairros DA LOJINHA (cópia da Bairros_Mistura_Classica, com a aba Rotas).
+// Precisa estar compartilhada como "qualquer pessoa com o link pode ver".
+var LJ_PLANILHA_ID = '1ewF38zUEoWPMnOoS2dOGPz0-1YQLuuX4WIBDoFo_C9k';
+var LJ_GVIZ_TIMEOUT_MS = 15000;
+
+// Dias de rota por região, usados SÓ se a aba Rotas não carregar.
+var LJ_ROTAS_PADRAO = {
+  'zs': [3, 5], 'zo': [3, 5], 'barra': [3, 5], 'jpa': [3, 5],
+  'tijuca': [3, 4, 5],
+  'zn': [4], 'ilha': [4], 'centro': [4], 'nit': [4]
+};
+
+// ------------------------------------------------------------
+//  CATÁLOGO (mesmos nomes e preços da etapa Extras do site de chope).
+//  O NOME é o que vai no resumo ("Growler 1L <nome>", "Garrafa 500ml <nome>",
+//  "<nome do acessório>") e é por ele que o BeerSales.gs acha o produto.
+// ------------------------------------------------------------
+var GROWLER_CATALOG = [
+  {id:'pilsen', nome:'Pilsen', estilo:'Pilsen puro malte', preco:15, img:'/lojinha/img/growler-pilsen.webp'},
+  {id:'angra', nome:'Angra', estilo:'Witbier', preco:20, img:'/lojinha/img/growler-angra.webp'},
+  {id:'matilda', nome:'Matilda', estilo:'Weissbier', preco:20, img:'/lojinha/img/growler-matilda.webp'},
+  {id:'euforia', nome:'Euforia', estilo:'Session IPA', preco:25, img:'/lojinha/img/growler-euforia.webp'},
+  {id:'vertigem', nome:'Vertigem', estilo:'American IPA', preco:28, img:'/lojinha/img/growler-vertigem.webp'},
+  {id:'amnesia', nome:'Amnésia', estilo:'Double IPA', preco:30, img:'/lojinha/img/growler-amnesia.webp'},
+  {id:'goiaba', nome:'Goiaba', estilo:'Catharina Sour', preco:29, img:'/lojinha/img/growler-goiaba.webp'},
+  {id:'mississipi', nome:'Mississippi', estilo:'Red Ale', preco:20, img:'/lojinha/img/growler-mississipi.webp'},
+  {id:'beatus', nome:'Beatus', estilo:'Belgian Tripel', preco:26, img:'/lojinha/img/growler-beatus.webp'}
+];
+var GARRAFA_CATALOG = [
+  {id:'pilsen', nome:'Pilsen', estilo:'Pilsen puro malte', preco:10, img:'/lojinha/img/garrafa-pilsen.webp'},
+  {id:'angra', nome:'Angra dos Reis', estilo:'Witbier', preco:13, img:'/lojinha/img/garrafa-angra.webp'},
+  {id:'matilda', nome:'Matilda', estilo:'Weissbier', preco:13, img:'/lojinha/img/garrafa-matilda.webp'},
+  {id:'euforia', nome:'Euforia', estilo:'Session IPA', preco:15, img:'/lojinha/img/garrafa-euforia.webp'},
+  {id:'vertigem', nome:'Vertigem', estilo:'American IPA', preco:16, img:'/lojinha/img/garrafa-vertigem.webp'},
+  {id:'amnesia', nome:'Amnésia', estilo:'Double IPA', preco:18, img:'/lojinha/img/garrafa-amnesia.webp'},
+  {id:'goiaba', nome:'Goiaba', estilo:'Catharina Sour', preco:16, img:'/lojinha/img/garrafa-goiaba.webp'},
+  {id:'beatus', nome:'Beatus', estilo:'Tripel', preco:15, img:'/lojinha/img/garrafa-beatus.webp'},
+  {id:'panhead', nome:'Panhead', estilo:'American Stout', preco:16, img:'/lojinha/img/garrafa-panhead.webp'}
+];
+var ACESSORIO_CATALOG = [
+  {id:'caldereta', nome:'Copo Caldereta 350ml', desc:'Vidro, com a marca Mistura Clássica', preco:25, img:'/lojinha/img/acessorio-caldereta.webp'},
+  {id:'bone', nome:'Boné Mistura Clássica', desc:'Preto, com a marca bordada', preco:40, img:'/lojinha/img/acessorio-bone.webp'},
+  {id:'bolsa', nome:'Bolsa Térmica Mistura Clássica', desc:'Preta, com alça e bolso frontal', preco:40, img:'/lojinha/img/acessorio-bolsa.webp'}
+];
+
+var order = {
+  growlers: {}, garrafas: {}, acessorios: {},
+  modo: '',             // 'rota' | 'retirada'
+  retirante: '',        // 'cliente' | 'aplicativo'
+  retiraApp: '',
+  freteExtra: 0,
+  dataEntrega: '',      // yyyy-mm-dd (rota: dia da rota; retirada: dia em que fica pronto)
+  horaRetirada: '',     // HH:MM (só retirada)
+  regiao: '',
+  tipoCadastro: 'cpf',
+  nome: '', telefone: '', email: '', documento: '', dataNascimento: '',
+  cep: '', logradouro: '', numero: '', complemento: '', bairro: '', cidadeEstado: '',
+  observacoes: '',
+  numeroPedido: '',
+  pagamento: 'pix',
+  cashback: null
+};
+
+// ============================================================
+//  UTILITÁRIOS
+// ============================================================
+function fmt(v) { return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function mcArred2(n) { return Math.round(n * 100) / 100; }
+function mcEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function mcNorm(v) {
+  return String(v == null ? '' : v).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+function mcLimparCidade(s) {
+  return String(s == null ? '' : s).replace(/\s*[-–—\/,]\s*[A-Za-z]{2}\s*$/, '').trim();
+}
+function mcLetraColuna(idx) {
+  var s = '', n = idx + 1;
+  while (n > 0) { var r = (n - 1) % 26; s = String.fromCharCode(97 + r) + s; n = Math.floor((n - 1) / 26); }
+  return s;
+}
+var LJ_DIAS_SEMANA  = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+var MC_DIAS_SEMANA = { dom: 0, seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6 };
+
+// Agora no fuso de São Paulo: { iso:'yyyy-mm-dd', h, m, dow }
+function ljAgoraSP() {
+  var p = {};
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+  var h = Number(p.hour) % 24;
+  return { iso: p.year + '-' + p.month + '-' + p.day, h: h, m: Number(p.minute) };
+}
+function ljIsoMais(iso, dias) {
+  var a = iso.split('-').map(Number);
+  var d = new Date(Date.UTC(a[0], a[1] - 1, a[2] + dias));
+  return d.toISOString().slice(0, 10);
+}
+function ljDow(iso) { var a = iso.split('-').map(Number); return new Date(Date.UTC(a[0], a[1] - 1, a[2])).getUTCDay(); }
+function ljDataBR(iso) { var a = String(iso || '').split('-'); return a.length === 3 ? a[2] + '/' + a[1] + '/' + a[0] : ''; }
+function ljDataLonga(iso) {
+  var hoje = ljAgoraSP().iso;
+  var rel = iso === hoje ? 'hoje, ' : (iso === ljIsoMais(hoje, 1) ? 'amanhã, ' : '');
+  return rel + LJ_DIAS_SEMANA[ljDow(iso)] + ', ' + ljDataBR(iso).slice(0, 5);
+}
+
+// ============================================================
+//  MEDIÇÃO PRÓPRIA (mesmo endpoint do site de chope)
+// ============================================================
+function mcTrack(evento, dados) {
+  try {
+    var payload = JSON.stringify({ chave: MC_TRACK_CHAVE, evento: evento, pagina: MC_PAGINA, url: location.href, dados: dados || {} });
+    if (evento === 'pedido_enviado' && window.fetch) {
+      fetch(MC_TRACK_URL, { method: 'POST', body: payload, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, keepalive: true })
+        .catch(function () {
+          try { if (navigator.sendBeacon) navigator.sendBeacon(MC_TRACK_URL, new Blob([payload], { type: 'text/plain;charset=UTF-8' })); } catch (e2) {}
+        });
+    } else if (navigator.sendBeacon) {
+      navigator.sendBeacon(MC_TRACK_URL, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
+    } else {
+      fetch(MC_TRACK_URL, { method: 'POST', body: payload, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, keepalive: true }).catch(function () {});
+    }
+  } catch (e) { /* nunca interrompe a navegação */ }
+}
+
+function lerCookie(nome) {
+  var partes = ('; ' + document.cookie).split('; ' + nome + '=');
+  if (partes.length === 2) return decodeURIComponent(partes.pop().split(';').shift());
+  return '';
+}
+var MC_GCLID_COOKIE = '_mc_gclid';
+var MC_GCLID_DIAS   = 90;
+function gravarCookie(nome, valor, dias) {
+  try {
+    var d = new Date(); d.setTime(d.getTime() + dias * 86400000);
+    document.cookie = nome + '=' + encodeURIComponent(valor) + ';expires=' + d.toUTCString() + ';path=/;SameSite=Lax';
+  } catch (e) {}
+}
+function lerGclidDaUrl() { try { return new URLSearchParams(location.search).get('gclid') || ''; } catch (e) { return ''; } }
+function persistirGclid() { var g = lerGclidDaUrl(); if (g) gravarCookie(MC_GCLID_COOKIE, g, MC_GCLID_DIAS); }
+function obterGclid() { return lerCookie(MC_GCLID_COOKIE) || ''; }
+
+// ============================================================
+//  PRODUTOS
+// ============================================================
+function ljEscolhidos(cat, mapa) {
+  var out = [];
+  cat.forEach(function (g) { var q = (mapa && mapa[g.id]) || 0; if (q > 0) out.push({ g: g, q: q }); });
+  return out;
+}
+function mcGrowlersEscolhidos()   { return ljEscolhidos(GROWLER_CATALOG, order.growlers); }
+function mcGarrafasEscolhidas()   { return ljEscolhidos(GARRAFA_CATALOG, order.garrafas); }
+function mcAcessoriosEscolhidos() { return ljEscolhidos(ACESSORIO_CATALOG, order.acessorios); }
+function ljSoma(lista) { return lista.reduce(function (s, x) { return s + x.q * x.g.preco; }, 0); }
+function ljQtd(lista) { return lista.reduce(function (s, x) { return s + x.q; }, 0); }
+
+function calcLojaTotal() { return ljSoma(mcGrowlersEscolhidos()) + ljSoma(mcGarrafasEscolhidas()) + ljSoma(mcAcessoriosEscolhidos()); }
+function calcLitros() { return ljQtd(mcGrowlersEscolhidos()) * LJ_LITROS_GROWLER + ljQtd(mcGarrafasEscolhidas()) * LJ_LITROS_GARRAFA; }
+
+// Garrafas: fardo de 6 do mesmo rótulo ou caixa sortida de 12 (mesma regra do site de chope).
+function mcGarrafasValidas() {
+  var esc = mcGarrafasEscolhidas();
+  var t = ljQtd(esc);
+  if (t === 0) return true;
+  if (t % 6 !== 0) return false;
+  if (t % 12 === 0) return true;
+  return esc.some(function (x) { return x.q >= 6; });
+}
+
+function ljCard(tipo, g, sub, idPref, fn) {
+  return '<div class="growler-card' + (tipo === 'garrafa' ? ' garrafa' : '') + '" id="' + idPref + 'card_' + g.id + '">' +
+    '<img src="' + g.img + '" alt="' + mcEsc((tipo === 'growler' ? 'Growler 1L ' : tipo === 'garrafa' ? 'Garrafa 500ml ' : '') + g.nome) + '" loading="lazy">' +
+    '<div class="growler-nome">' + mcEsc(g.nome) + '</div>' +
+    '<div class="growler-estilo">' + mcEsc(sub) + '</div>' +
+    '<div class="growler-preco">' + fmt(g.preco) + '</div>' +
+    '<div class="qty-control-sm">' +
+      '<button class="qty-btn-sm" aria-label="Tirar um" onclick="' + fn + '(\'' + g.id + '\',-1)">-</button>' +
+      '<span class="qty-val-sm" id="' + idPref + 'q_' + g.id + '">0</span>' +
+      '<button class="qty-btn-sm" aria-label="Pôr mais um" onclick="' + fn + '(\'' + g.id + '\',1)">+</button>' +
+    '</div></div>';
+}
+
+function ljMontarGrades() {
+  document.getElementById('growler-grid').innerHTML = GROWLER_CATALOG.map(function (g) { return ljCard('growler', g, g.estilo, 'g', 'changeGrowler'); }).join('');
+  document.getElementById('garrafa-grid').innerHTML = GARRAFA_CATALOG.map(function (g) { return ljCard('garrafa', g, g.estilo, 'f', 'changeGarrafa'); }).join('');
+  document.getElementById('acessorio-grid').innerHTML = ACESSORIO_CATALOG.map(function (g) { return ljCard('acessorio', g, g.desc, 'a', 'changeAcessorio'); }).join('');
+}
+
+function ljMudar(mapa, id, delta) { mapa[id] = Math.max(0, (mapa[id] || 0) + delta); ljRenderProdutos(); }
+function changeGrowler(id, d)   { ljMudar(order.growlers, id, d); }
+// Garrafa: o "+" de um rótulo zerado já põe 6 (um fardo); depois, de 1 em 1 (para montar caixas).
+function changeGarrafa(id, d) {
+  var q = order.garrafas[id] || 0;
+  if (d > 0 && q === 0 && mcGarrafasEscolhidas().length === 0) d = 6;
+  ljMudar(order.garrafas, id, d);
+}
+function changeAcessorio(id, d) { ljMudar(order.acessorios, id, d); }
+
+function ljAtualizarGrade(cat, mapa, pref) {
+  cat.forEach(function (g) {
+    var q = mapa[g.id] || 0;
+    var el = document.getElementById(pref + 'q_' + g.id);
+    if (el) el.textContent = q;
+    var card = document.getElementById(pref + 'card_' + g.id);
+    if (card) card.classList.toggle('sel', q > 0);
+  });
+}
+
+// O que falta para o pedido poder seguir ('' = pode seguir)
+function ljProblemaProdutos() {
+  if (!mcGarrafasValidas()) {
+    var t = ljQtd(mcGarrafasEscolhidas());
+    var falta = 12 - (t % 12);
+    return 'Garrafas: complete ' + falta + (falta === 1 ? ' garrafa' : ' garrafas') + ' (de qualquer rótulo) para fechar uma caixa de 12, ou ajuste para fardos de 6 do mesmo rótulo.';
+  }
+  var litros = calcLitros();
+  if (litros < LJ_MIN_LITROS) {
+    if (litros === 0 && calcLojaTotal() > 0) return 'Os acessórios vão junto com um pedido de garrafas ou growlers (mínimo de ' + LJ_MIN_LITROS + ' litros).';
+    var f = LJ_MIN_LITROS - litros;
+    return litros === 0
+      ? 'Pedido mínimo de ' + LJ_MIN_LITROS + ' litros: por exemplo 6 growlers, 1 caixa de 12 garrafas, ou 3 growlers + 1 fardo de 6.'
+      : (f <= 1 ? 'Falta ' : 'Faltam ') + String(f).replace('.', ',') + (f <= 1 ? ' litro' : ' litros') + ' para o pedido mínimo de ' + LJ_MIN_LITROS + ' litros.';
+  }
+  return '';
+}
+
+function ljRenderProdutos() {
+  ljAtualizarGrade(GROWLER_CATALOG, order.growlers, 'g');
+  ljAtualizarGrade(GARRAFA_CATALOG, order.garrafas, 'f');
+  ljAtualizarGrade(ACESSORIO_CATALOG, order.acessorios, 'a');
+
+  var gw = mcGrowlersEscolhidos(), gf = mcGarrafasEscolhidas(), ac = mcAcessoriosEscolhidos();
+  var nG = ljQtd(gw), nF = ljQtd(gf);
+  document.getElementById('growler-status').textContent = nG ? nG + (nG === 1 ? ' growler' : ' growlers') + ': ' + fmt(ljSoma(gw)) : '';
+  var stF = document.getElementById('garrafa-status');
+  stF.classList.remove('erro');
+  if (!nF) stF.textContent = '';
+  else if (mcGarrafasValidas()) stF.textContent = '✓ ' + nF + ' garrafas: ' + fmt(ljSoma(gf));
+  else { stF.classList.add('erro'); stF.textContent = nF + (nF === 1 ? ' garrafa' : ' garrafas') + ' — veja o aviso abaixo.'; }
+  document.getElementById('acessorio-status').textContent = ac.length ? 'Acessórios: ' + fmt(ljSoma(ac)) : '';
+
+  var litros = calcLitros();
+  document.getElementById('lj-barra-total').textContent = fmt(calcLojaTotal());
+  document.getElementById('lj-barra-info').textContent = String(litros).replace('.', ',') + (litros === 1 ? ' litro' : ' litros') + ' no pedido · mínimo de ' + LJ_MIN_LITROS + ' L';
+  document.getElementById('lj-medidor').style.width = Math.min(100, litros / LJ_MIN_LITROS * 100) + '%';
+  var prob = ljProblemaProdutos();
+  var av = document.getElementById('lj-barra-aviso');
+  av.className = 'lj-barra-aviso' + (prob ? '' : ' ok');
+  av.textContent = prob || '✓ Pedido mínimo atingido. É só continuar.';
+  document.getElementById('btn-produtos-continuar').disabled = !!prob;
+}
+
+function ljContinuarProdutos() {
+  if (ljProblemaProdutos()) { ljRenderProdutos(); return; }
+  if (!order.__iniciou) { order.__iniciou = true; mcTrack('lojinha_carrinho', { total: calcLojaTotal(), litros: calcLitros() }); }
+  goToStep(2);
+}
+
+// ============================================================
+//  PLANILHA DA LOJINHA (gviz/JSONP): abas Bairros, Calendario e Rotas
+// ============================================================
+var bairrosData = null;    // null = carregando | objeto | 'ERRO'
+var calendarioData = null; // null | [] | 'ERRO'
+var rotasData = null;      // null | { alvos: { chave: [dias] } } | 'ERRO'
+
+function ljGviz(aba, nomeCb, aoReceber) {
+  var feito = false;
+  var falhar = function (msg) {
+    if (feito) return; feito = true;
+    console.warn('[Lojinha] aba ' + aba + ': ' + msg);
+    aoReceber(null);
+    ljReavaliar();
+  };
+  window[nomeCb] = function (resp) {
+    if (feito) return; feito = true;
+    try {
+      if (!resp || !resp.table) throw new Error('resposta sem dados');
+      aoReceber(resp.table);
+    } catch (e) { console.warn('[Lojinha] aba ' + aba + ': ' + e); aoReceber(null); }
+    ljReavaliar();
+  };
+  var s = document.createElement('script');
+  s.src = 'https://docs.google.com/spreadsheets/d/' + LJ_PLANILHA_ID + '/gviz/tq?sheet=' + encodeURIComponent(aba) + '&tqx=responseHandler:' + nomeCb + '&headers=1';
+  s.onerror = function () { falhar('falha ao carregar (a planilha está compartilhada por link?)'); };
+  document.head.appendChild(s);
+  setTimeout(function () { falhar('tempo esgotado'); }, LJ_GVIZ_TIMEOUT_MS);
+}
+
+// Cabeçalho do gviz: nomes normalizados e a linha onde os dados começam.
+function mcCabecalhoGviz(table, palavraChave) {
+  var cols = table.cols || [];
+  var nomes = cols.map(function (c) { return mcNorm(c && c.label); });
+  if (nomes.some(function (n) { return n.indexOf(palavraChave) >= 0; })) return { inicio: 0, nomes: nomes };
+  var rows = table.rows || [];
+  for (var i = 0; i < Math.min(rows.length, 8); i++) {
+    var cells = rows[i].c || [];
+    var ns = cells.map(function (c) { return mcNorm(c && c.v); });
+    if (ns.some(function (n) { return n.indexOf(palavraChave) >= 0; })) return { inicio: i + 1, nomes: ns };
+  }
+  return null;
+}
+
+// Aba Bairros — mesmo formato da planilha do site de chope.
+function parseGvizTable(table) {
+  var result = {};
+  var rows = table.rows || [];
+  var colBairro = 0, colRegiao = 1, colAtende = 2, inicio = 0, largura = 4;
+  var cab = mcCabecalhoGviz(table, 'bairro');
+  if (cab) {
+    inicio = cab.inicio; largura = cab.nomes.length;
+    var achou = {};
+    cab.nomes.forEach(function (n, c) {
+      if (!n) return;
+      if (!achou.bairro && n.indexOf('bairro') >= 0) { colBairro = c; achou.bairro = true; }
+      else if (!achou.regiao && n.indexOf('regiao') >= 0) { colRegiao = c; achou.regiao = true; }
+      else if (!achou.atende && n.indexOf('atende') >= 0) { colAtende = c; achou.atende = true; }
+    });
+  }
+  var colFrete = colAtende + 1;
+  function num(cell) {
+    if (!cell || cell.v == null || cell.v === '') return null;
+    if (typeof cell.v === 'number') return cell.v;
+    var s = String(cell.v).replace(/[^\d.,]/g, '');
+    if (!s) return null;
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+    var x = parseFloat(s);
+    return isNaN(x) ? null : x;
+  }
+  for (var i = inicio; i < rows.length; i++) {
+    var cells = rows[i].c;
+    if (!cells || !cells[colBairro] || cells[colBairro].v == null) continue;
+    var bairro = String(cells[colBairro].v).trim();
+    if (!bairro || mcNorm(bairro) === 'bairro') continue;
+    var atendeRaw = cells[colAtende] && cells[colAtende].v != null ? mcNorm(cells[colAtende].v) : '';
+    var fretes = {};
+    for (var fc = colFrete; fc < Math.max(largura, cells.length, colFrete + 1); fc++) fretes[mcLetraColuna(fc)] = num(cells[fc]);
+    result[mcNorm(bairro)] = {
+      atende: atendeRaw.charAt(0) === 's',
+      frete: fretes[mcLetraColuna(colFrete)] || 0,
+      fretes: fretes,
+      regiao: mcNorm(cells[colRegiao] && cells[colRegiao].v),
+      chave: mcNorm(bairro),
+      nome: bairro
+    };
+  }
+  return result;
+}
+
+function mcDataCelula(cell) {
+  if (!cell || cell.v == null || cell.v === '') return null;
+  var s = String(cell.v), m;
+  if ((m = s.match(/^Date\((\d{4}),(\d{1,2}),(\d{1,2})/))) return +m[1] * 10000 + (+m[2] + 1) * 100 + +m[3];
+  var f = cell.f ? String(cell.f) : s;
+  if ((m = f.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/))) return +m[3] * 10000 + +m[2] * 100 + +m[1];
+  if ((m = s.match(/(\d{4})-(\d{2})-(\d{2})/))) return +m[1] * 10000 + +m[2] * 100 + +m[3];
+  return null;
+}
+
+// Aba Calendario — mesmas regras do site de chope (BLOQUEAR, LIBERAR, TABELA).
+// Aqui a "data" é o dia da ROTA (ou da retirada), não a de um evento.
+function parseGvizCalendario(table) {
+  var cab = mcCabecalhoGviz(table, 'acao');
+  if (!cab) return [];
+  var papeis = ['ativo', 'inicio', 'fim', 'dias', 'tipo', 'alvo', 'acao', 'valor'];
+  var col = {};
+  cab.nomes.forEach(function (n, c) {
+    if (!n) return;
+    for (var k = 0; k < papeis.length; k++) { if (col[papeis[k]] == null && n.indexOf(papeis[k]) >= 0) { col[papeis[k]] = c; return; } }
+  });
+  if (col.inicio == null || col.acao == null) return [];
+  var regras = [], rows = table.rows || [];
+  for (var i = cab.inicio; i < rows.length; i++) {
+    var cells = rows[i].c || [];
+    var get = function (p) { var cc = col[p] != null ? cells[col[p]] : null; return cc && cc.v != null ? cc.v : ''; };
+    var acaoRaw = mcNorm(get('acao'));
+    if (!acaoRaw || mcNorm(get('ativo')).charAt(0) === 'n') continue;
+    var acao = acaoRaw.indexOf('bloq') === 0 ? 'bloquear' : acaoRaw.indexOf('liber') === 0 ? 'liberar' : acaoRaw.indexOf('tab') === 0 ? 'tabela' : null;
+    if (!acao) continue; // MINIMO não vale na lojinha (o mínimo é sempre 6 L)
+    var ini = mcDataCelula(col.inicio != null ? cells[col.inicio] : null);
+    var fim = mcDataCelula(col.fim != null ? cells[col.fim] : null) || ini;
+    if (!ini) continue;
+    var dias = null, diasRaw = mcNorm(get('dias'));
+    if (diasRaw) { dias = {}; diasRaw.split(/[,;\/\s]+/).forEach(function (t) { var d = MC_DIAS_SEMANA[t.substring(0, 3)]; if (d != null) dias[d] = true; }); }
+    var tipoRaw = mcNorm(get('tipo')), alvoRaw = mcNorm(get('alvo'));
+    var tipo = tipoRaw.indexOf('bairro') === 0 ? 'bairro' : tipoRaw.indexOf('regi') === 0 ? 'regiao' : 'todos';
+    if (!alvoRaw || alvoRaw === '*' || alvoRaw === 'todos') tipo = 'todos';
+    var valor = String(get('valor') || '').trim();
+    if (acao === 'tabela' && !valor) continue;
+    regras.push({ ordem: regras.length, ini: ini, fim: fim, dias: dias, tipo: tipo, alvos: alvoRaw.split(/\s*[,;]\s*/).filter(Boolean), acao: acao, valor: valor });
+  }
+  return regras;
+}
+
+function mcRegrasDoDia(iso, entry) {
+  if (!Array.isArray(calendarioData) || !iso) return [];
+  var p = iso.split('-');
+  var dataNum = +p[0] * 10000 + +p[1] * 100 + +p[2];
+  var dow = ljDow(iso);
+  var out = [];
+  calendarioData.forEach(function (r) {
+    if (dataNum < r.ini || dataNum > r.fim) return;
+    if (r.dias && !r.dias[dow]) return;
+    var forca = 0;
+    if (r.tipo === 'todos') forca = 1;
+    else if (r.tipo === 'regiao' && entry.regiao && r.alvos.indexOf(entry.regiao) >= 0) forca = 2;
+    else if (r.tipo === 'bairro' && r.alvos.indexOf(entry.chave) >= 0) forca = 3;
+    if (forca) out.push({ acao: r.acao, valor: r.valor, ordem: r.ordem, forca: forca });
+  });
+  return out;
+}
+function mcRegraVencedora(lista) {
+  var v = null;
+  lista.forEach(function (r) { if (!v || r.forca > v.forca || (r.forca === v.forca && r.ordem > v.ordem)) v = r; });
+  return v;
+}
+
+// Aba Rotas: "REGIÃO OU BAIRRO" | "DIAS DE ROTA" (ex.: "QUA, SEX").
+function parseGvizRotas(table) {
+  var cab = mcCabecalhoGviz(table, 'dias');
+  if (!cab) return null; // sem a aba (o Google devolve a 1ª aba) → usa o padrão
+  var cAlvo = 0, cDias = 1;
+  cab.nomes.forEach(function (n, c) { if (n.indexOf('dias') >= 0) cDias = c; else if (n.indexOf('regiao') >= 0 || n.indexOf('bairro') >= 0) cAlvo = c; });
+  var alvos = {}, rows = table.rows || [];
+  for (var i = cab.inicio; i < rows.length; i++) {
+    var cells = rows[i].c || [];
+    var alvo = mcNorm(cells[cAlvo] && cells[cAlvo].v);
+    var diasRaw = mcNorm(cells[cDias] && cells[cDias].v);
+    if (!alvo || !diasRaw) continue;
+    var dias = [];
+    diasRaw.split(/[,;\/\s]+/).forEach(function (t) { var d = MC_DIAS_SEMANA[t.substring(0, 3)]; if (d != null && dias.indexOf(d) < 0) dias.push(d); });
+    if (dias.length) alvos[alvo] = dias;
+  }
+  return { alvos: alvos };
+}
+
+function carregarPlanilha() {
+  ljGviz('Bairros', 'ljCbBairros', function (t) {
+    if (!t) { bairrosData = 'ERRO'; return; }
+    var r = parseGvizTable(t);
+    bairrosData = Object.keys(r).length > 5 ? r : 'ERRO';
+  });
+  ljGviz('Calendario', 'ljCbCalendario', function (t) { calendarioData = t ? parseGvizCalendario(t) : 'ERRO'; });
+  ljGviz('Rotas', 'ljCbRotas', function (t) {
+    var r = t ? parseGvizRotas(t) : null;
+    rotasData = (r && Object.keys(r.alvos).length) ? r : 'ERRO';
+  });
+}
+
+// Dias de rota do bairro: linha do bairro na aba Rotas > linha da região > padrão.
+function ljDiasDeRota(entry) {
+  var tab = (rotasData && rotasData !== 'ERRO') ? rotasData.alvos : null;
+  if (tab) return tab[entry.chave] || tab[mcNorm(entry.nome.replace(/\([^)]*\)/g, ' '))] || tab[entry.regiao] || null;
+  return LJ_ROTAS_PADRAO[entry.regiao] || null;
+}
+
+// Linha do bairro: em Niterói, procura antes "<bairro> (Niterói)" (ex.: Centro).
+function ljAcharBairro(bairro, cidade) {
+  if (!bairrosData || bairrosData === 'ERRO') return null;
+  var b = mcNorm(bairro);
+  var semParen = mcNorm(String(bairro).replace(/\([^)]*\)/g, ' '));
+  if (mcNorm(mcLimparCidade(cidade)) === 'niteroi') {
+    var n = bairrosData[b + ' (niteroi)'] || bairrosData[semParen + ' (niteroi)'];
+    if (n) return n;
+  }
+  return bairrosData[b] || bairrosData[semParen] || null;
+}
+
+// Frete do bairro na data (regra TABELA do Calendario troca a coluna de frete).
+function ljFreteNaData(entry, iso) {
+  var frete = entry.frete || 0;
+  var tabela = mcRegraVencedora(mcRegrasDoDia(iso, entry).filter(function (r) { return r.acao === 'tabela'; }));
+  if (tabela) {
+    var letra = mcNorm(tabela.valor).replace(/[^a-z]/g, '');
+    if (letra && typeof entry.fretes[letra] === 'number') frete = entry.fretes[letra];
+  }
+  return frete;
+}
+function ljBloqueado(entry, iso) {
+  var b = mcRegraVencedora(mcRegrasDoDia(iso, entry).filter(function (r) { return r.acao === 'bloquear' || r.acao === 'liberar'; }));
+  return !!(b && b.acao === 'bloquear');
+}
+
+// Próximo dia de rota para o bairro. Corte: pedido até LJ_CORTE_HORA entra a
+// partir de amanhã; depois do corte, a partir de depois de amanhã.
+// Devolve { ok, aviso, data, frete, entry }.
+function ljCalcularRota(bairro, cidade) {
+  if (LJ_MUNICIPIOS.indexOf(mcNorm(mcLimparCidade(cidade))) < 0 && mcLimparCidade(cidade)) return { ok: false, aviso: 'fora_municipio' };
+  if (bairrosData === null || calendarioData === null || rotasData === null) return { ok: false, aviso: 'carregando' };
+  if (bairrosData === 'ERRO') return { ok: false, aviso: 'erro_carga' };
+  var entry = ljAcharBairro(bairro, cidade);
+  if (!entry) return { ok: false, aviso: 'nao_cadastrado' };
+  if (!entry.atende) return { ok: false, aviso: 'nao_atende', entry: entry };
+  var dias = ljDiasDeRota(entry);
+  if (!dias || !dias.length) return { ok: false, aviso: 'sem_rota', entry: entry };
+  var agora = ljAgoraSP();
+  var primeiro = agora.h < LJ_CORTE_HORA ? 1 : 2;
+  for (var k = primeiro; k <= LJ_ROTA_DIAS_BUSCA; k++) {
+    var iso = ljIsoMais(agora.iso, k);
+    if (dias.indexOf(ljDow(iso)) < 0) continue;
+    if (ljBloqueado(entry, iso)) continue;
+    return { ok: true, data: iso, frete: ljFreteNaData(entry, iso), entry: entry, dias: dias };
+  }
+  return { ok: false, aviso: 'sem_rota', entry: entry };
+}
+
+// Retirada: pronto LJ_RETIRADA.horasPreparo depois do pedido, no horário da sede.
+function ljCalcularRetirada() {
+  var a = ljAgoraSP();
+  var R = LJ_RETIRADA;
+  var min = a.h * 60 + a.m + R.horasPreparo * 60;
+  var iso = a.iso;
+  while (min >= 24 * 60) { min -= 24 * 60; iso = ljIsoMais(iso, 1); }
+  for (var k = 0; k < 14; k++) {
+    if (R.dias.indexOf(ljDow(iso)) >= 0) {
+      var m = Math.max(min, R.abre * 60);
+      if (m <= R.fecha * 60 - R.margemMin) {
+        m = Math.ceil(m / 15) * 15; // arredonda para o quarto de hora
+        var hh = ('0' + Math.floor(m / 60)).slice(-2), mm = ('0' + (m % 60)).slice(-2);
+        return { data: iso, hora: hh + ':' + mm };
+      }
+    }
+    iso = ljIsoMais(iso, 1); min = 0;
+  }
+  return null;
+}
+
+// ============================================================
+//  ETAPA 2 — ENTREGA
+// ============================================================
+function ljSelecionarModo(modo) {
+  order.modo = modo;
+  ['rota', 'retirada'].forEach(function (m) { document.getElementById('modo-' + m).classList.toggle('selected', m === modo); });
+  document.getElementById('err-modo').style.display = 'none';
+  document.getElementById('retirada-box').style.display = modo === 'retirada' ? 'block' : 'none';
+  document.getElementById('endereco-box').style.display = 'block';
+  document.getElementById('endereco-titulo').textContent = modo === 'retirada' ? 'Seu endereço' : 'Endereço de entrega';
+  document.getElementById('endereco-sub').textContent = modo === 'retirada'
+    ? 'Para o cadastro e a nota fiscal (o pedido é retirado na nossa sede).'
+    : 'Informe o CEP para ver se atendemos o seu endereço, o frete e a previsão de entrega.';
+  if (modo === 'retirada') {
+    var r = ljCalcularRetirada();
+    order.freteExtra = 0;
+    order.dataEntrega = r ? r.data : '';
+    order.horaRetirada = r ? r.hora : '';
+    document.getElementById('retirada-info').innerHTML = r
+      ? '📍 <strong>' + mcEsc(LJ_RETIRADA.endereco) + '</strong><br>Seu pedido fica pronto <strong>' + mcEsc(ljDataLonga(r.data)) + ', a partir das ' + r.hora.replace(':00', 'h').replace(':', 'h') +
+        '</strong>. Atendimento das ' + LJ_RETIRADA.abre + 'h às ' + LJ_RETIRADA.fecha + 'h. Pode retirar você mesmo ou mandar um carro ou moto de aplicativo, informando o número do pedido.'
+      : '📍 <strong>' + mcEsc(LJ_RETIRADA.endereco) + '</strong><br>Combinaremos o horário da retirada pelo WhatsApp.';
+    document.getElementById('cobertura-box').style.display = 'none';
+  } else {
+    order.horaRetirada = '';
+    ljAvaliarEndereco(true);
+  }
+}
+
+function ljSelecionarRetirante(t) {
+  order.retirante = t;
+  document.getElementById('retira-cliente').classList.toggle('selected', t === 'cliente');
+  document.getElementById('retira-app').classList.toggle('selected', t === 'aplicativo');
+  document.getElementById('retira-app-wrap').style.display = t === 'aplicativo' ? 'block' : 'none';
+  document.getElementById('err-retirante').style.display = 'none';
+}
+
+function ljCaixa(classe, icone, titulo, html) {
+  var box = document.getElementById('cobertura-box');
+  box.classList.remove('is-ok', 'is-warn', 'is-err');
+  box.classList.add(classe);
+  document.getElementById('cobertura-icon').textContent = icone;
+  document.getElementById('cobertura-title').textContent = titulo;
+  document.getElementById('cobertura-text').innerHTML = html;
+  box.style.display = 'flex';
+}
+
+var ljRota = null; // último resultado de ljCalcularRota
+function ljReavaliar() { if (mcCurrentStep === 2 && order.modo === 'rota') ljAvaliarEndereco(true); }
+
+function ljAvaliarEndereco(silencioso) {
+  if (order.modo !== 'rota') return;
+  var bairro = document.getElementById('bairro').value.trim();
+  var cidade = document.getElementById('cidadeEstado').value.trim();
+  ljRota = null;
+  order.freteExtra = 0; order.dataEntrega = '';
+  if (!bairro) { document.getElementById('cobertura-box').style.display = 'none'; return; }
+  var r = ljCalcularRota(bairro, cidade);
+  var waLink = '<a href="https://wa.me/' + WHATSAPP_NUMBER + '" target="_blank" rel="noopener" style="font-weight:700;">fale com a gente no WhatsApp</a>';
+  var retirarLink = ' Você também pode <a href="#" onclick="ljSelecionarModo(\'retirada\'); return false;" style="font-weight:700;">retirar na nossa sede</a>.';
+  if (r.aviso === 'carregando') {
+    ljCaixa('is-warn', '⏳', 'Verificando área de atendimento...', 'Só um instante — estamos consultando a cobertura de entrega para ' + mcEsc(bairro) + '.');
+    return;
+  }
+  if (r.aviso === 'erro_carga') {
+    ljCaixa('is-err', '⚠️', 'Não conseguimos consultar a área de entrega', 'Tente de novo em instantes ou ' + waLink + '.' + retirarLink);
+    return;
+  }
+  if (r.aviso === 'fora_municipio' || r.aviso === 'nao_cadastrado' || r.aviso === 'nao_atende') {
+    ljCaixa('is-err', '⚠️', 'Endereço fora da nossa área de entrega',
+      'Não localizamos <strong>' + mcEsc(bairro) + '</strong> na nossa cobertura. Confira o nome do bairro ou ' + waLink + '.' + retirarLink);
+    return;
+  }
+  if (r.aviso === 'sem_rota') {
+    ljCaixa('is-err', '📅', 'Sem rota de entrega para ' + bairro + ' nos próximos dias', 'Fale com a gente no WhatsApp para combinar a entrega.' + retirarLink);
+    return;
+  }
+  ljRota = r;
+  order.freteExtra = r.frete || 0;
+  order.dataEntrega = r.data;
+  order.regiao = r.entry.regiao || '';
+  var LJ_PLURAL = ['domingos', 'segundas', 'terças', 'quartas', 'quintas', 'sextas', 'sábados'];
+  var diasTxt = r.dias.slice().sort().map(function (d) { return LJ_PLURAL[d]; }).join(', ').replace(/, ([^,]*)$/, ' e $1');
+  ljCaixa(order.freteExtra > 0 ? 'is-warn' : 'is-ok', '🚚', 'Entregamos em ' + bairro + '!',
+    '<strong>Previsão de entrega: ' + mcEsc(ljDataLonga(r.data)) + '</strong>, entre 8h e 18h.<br>' +
+    (order.freteExtra > 0 ? 'Frete de <strong>' + fmt(order.freteExtra) + '</strong>.' : 'Entrega <strong>sem custo de frete</strong>.') +
+    ' <span style="font-size:12px;">A rota do seu bairro passa às ' + mcEsc(diasTxt) + '; pedidos até as ' + LJ_CORTE_HORA + 'h entram na rota do dia seguinte.</span>');
+}
+
+function maskCep(el) { var v = el.value.replace(/\D/g, '').slice(0, 8); if (v.length > 5) v = v.replace(/(\d{5})(\d{1,3})/, '$1-$2'); el.value = v; }
+function buscarCep() {
+  var cepEl = document.getElementById('cep');
+  var cepVal = cepEl.value.replace(/\D/g, '');
+  if (cepVal.length !== 8) return;
+  var errEl = document.getElementById('err-cep');
+  errEl.style.display = 'none';
+  cepEl.style.opacity = '0.7';
+  var cbName = '_viacep' + Date.now();
+  var script = document.createElement('script');
+  window[cbName] = function (d) {
+    cepEl.style.opacity = '1';
+    delete window[cbName];
+    if (script.parentNode) script.parentNode.removeChild(script);
+    if (d.erro) { errEl.textContent = 'CEP não encontrado. Verifique e tente novamente.'; errEl.style.display = 'block'; return; }
+    var fill = function (id, val) { if (val) document.getElementById(id).value = val; };
+    fill('logradouro', d.logradouro);
+    fill('bairro', d.bairro);
+    fill('cidadeEstado', (d.localidade || '') + (d.uf ? ' – ' + d.uf : ''));
+    cepEl.style.borderColor = '#27AE60';
+    ljAvaliarEndereco();
+    setTimeout(function () { var n = document.getElementById('numero'); if (n) n.focus(); }, 150);
+  };
+  script.onerror = function () { cepEl.style.opacity = '1'; errEl.textContent = 'Erro ao buscar CEP. Verifique sua conexão.'; errEl.style.display = 'block'; delete window[cbName]; };
+  script.src = 'https://viacep.com.br/ws/' + cepVal + '/json/?callback=' + cbName;
+  document.body.appendChild(script);
+}
+
+function ljContinuarEntrega() {
+  if (!order.modo) { document.getElementById('err-modo').style.display = 'block'; return; }
+  var ok = true;
+  var req = function (id, errId) {
+    var v = document.getElementById(id).value.trim();
+    document.getElementById(errId).style.display = v ? 'none' : 'block';
+    if (!v) ok = false;
+    return v;
+  };
+  var cep = document.getElementById('cep').value.replace(/\D/g, '');
+  document.getElementById('err-cep').style.display = cep.length === 8 ? 'none' : 'block';
+  if (cep.length !== 8) { document.getElementById('err-cep').textContent = 'CEP inválido.'; ok = false; }
+  req('numero', 'err-num'); req('logradouro', 'err-logradouro'); req('bairro', 'err-bairro');
+  if (order.modo === 'retirada') {
+    if (!order.retirante) { document.getElementById('err-retirante').style.display = 'block'; ok = false; }
+    var r = ljCalcularRetirada(); // recalcula: o cliente pode ter demorado
+    order.dataEntrega = r ? r.data : ''; order.horaRetirada = r ? r.hora : '';
+    order.freteExtra = 0;
+  } else {
+    ljAvaliarEndereco(true);
+    if (!ljRota) { document.getElementById('cobertura-box').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  }
+  if (!ok) return;
+  order.cep = document.getElementById('cep').value;
+  order.logradouro = document.getElementById('logradouro').value.trim();
+  order.numero = document.getElementById('numero').value.trim();
+  order.complemento = document.getElementById('complemento').value.trim();
+  order.bairro = document.getElementById('bairro').value.trim();
+  order.cidadeEstado = document.getElementById('cidadeEstado').value.trim();
+  order.retiraApp = document.getElementById('retiraApp').value.trim();
+  goToStep(3);
+}
+
+// ============================================================
+//  ETAPA 3 — SEUS DADOS
+// ============================================================
+function selectTipoCadastro(tipo) {
+  order.tipoCadastro = tipo;
+  ['tipo-cpf', 'tipo-cnpj'].forEach(function (id) { document.getElementById(id).classList.remove('selected'); });
+  document.getElementById('tipo-' + tipo).classList.add('selected');
+  document.getElementById('label-nome').innerHTML = (tipo === 'cpf' ? 'Nome Completo' : 'Razão Social') + ' <span class="required">*</span>';
+  document.getElementById('label-doc').innerHTML = (tipo === 'cpf' ? 'CPF' : 'CNPJ') + ' <span class="required">*</span>';
+  document.getElementById('documento').placeholder = tipo === 'cpf' ? '000.000.000-00' : '00.000.000/0000-00';
+  document.getElementById('documento').value = '';
+  document.getElementById('nascimento-group').style.display = tipo === 'cpf' ? 'block' : 'none';
+}
+function maskDoc(el) {
+  var v = el.value.replace(/\D/g, '');
+  if (order.tipoCadastro === 'cpf') {
+    v = v.slice(0, 11);
+    if (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+    else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+    else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+  } else {
+    v = v.slice(0, 14);
+    if (v.length > 12) v = v.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{1,2})/, '$1.$2.$3/$4-$5');
+    else if (v.length > 8) v = v.replace(/(\d{2})(\d{3})(\d{3})(\d{1,4})/, '$1.$2.$3/$4');
+    else if (v.length > 5) v = v.replace(/(\d{2})(\d{3})(\d{1,3})/, '$1.$2.$3');
+    else if (v.length > 2) v = v.replace(/(\d{2})(\d{1,3})/, '$1.$2');
+  }
+  el.value = v;
+}
+function isValidCPF(cpf) {
+  cpf = String(cpf).replace(/\D/g, '');
+  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+  var soma = 0, resto, i;
+  for (i = 0; i < 9; i++) soma += parseInt(cpf.charAt(i), 10) * (10 - i);
+  resto = (soma * 10) % 11; if (resto === 10) resto = 0;
+  if (resto !== parseInt(cpf.charAt(9), 10)) return false;
+  soma = 0;
+  for (i = 0; i < 10; i++) soma += parseInt(cpf.charAt(i), 10) * (11 - i);
+  resto = (soma * 10) % 11; if (resto === 10) resto = 0;
+  return resto === parseInt(cpf.charAt(10), 10);
+}
+function isValidCNPJ(cnpj) {
+  cnpj = String(cnpj).replace(/\D/g, '');
+  if (cnpj.length !== 14 || /^(\d)\1{13}$/.test(cnpj)) return false;
+  var calc = function (base, pesos) { var s = 0; for (var i = 0; i < pesos.length; i++) s += parseInt(base.charAt(i), 10) * pesos[i]; var r = s % 11; return r < 2 ? 0 : 11 - r; };
+  if (calc(cnpj, [5,4,3,2,9,8,7,6,5,4,3,2]) !== parseInt(cnpj.charAt(12), 10)) return false;
+  return calc(cnpj, [6,5,4,3,2,9,8,7,6,5,4,3,2]) === parseInt(cnpj.charAt(13), 10);
+}
+function maskTel(el) {
+  var v = el.value.replace(/\D/g, '').slice(0, 11);
+  if (v.length > 10) v = v.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+  else if (v.length > 6) v = v.replace(/(\d{2})(\d{4,5})(\d{0,4})/, '($1) $2-$3');
+  else if (v.length > 2) v = v.replace(/(\d{2})(\d{1,5})/, '($1) $2');
+  el.value = v;
+}
+
+function ljContinuarDados() {
+  var valid = true;
+  var mostra = function (id, mostrar, texto) { var e = document.getElementById(id); if (texto) e.textContent = texto; e.style.display = mostrar ? 'block' : 'none'; if (mostrar) valid = false; };
+  var nome = document.getElementById('nome').value.trim();
+  mostra('err-nome', !nome || nome.split(/\s+/).filter(Boolean).length < 2);
+  var doc = document.getElementById('documento').value.replace(/\D/g, '');
+  var docOk = order.tipoCadastro === 'cpf' ? isValidCPF(doc) : isValidCNPJ(doc);
+  mostra('err-doc', !docOk, order.tipoCadastro === 'cpf' ? 'CPF inválido.' : 'CNPJ inválido.');
+  if (order.tipoCadastro === 'cpf') {
+    var nasc = document.getElementById('dataNascimento');
+    if (!nasc.value) mostra('err-nasc', true, 'Data de nascimento é obrigatória.');
+    else if (nasc.max && nasc.value > nasc.max) mostra('err-nasc', true, 'É necessário ter 18 anos ou mais para comprar.');
+    else mostra('err-nasc', false);
+  }
+  mostra('err-tel', document.getElementById('telefone').value.replace(/\D/g, '').length < 10);
+  var email = document.getElementById('email').value.trim();
+  mostra('err-email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+  if (!valid) { window.scrollTo(0, 0); return; }
+
+  order.nome = nome;
+  order.documento = document.getElementById('documento').value;
+  order.dataNascimento = order.tipoCadastro === 'cpf' ? document.getElementById('dataNascimento').value : '';
+  order.telefone = document.getElementById('telefone').value;
+  order.email = email;
+  order.observacoes = document.getElementById('observacoes').value.trim();
+  mcConsultarCashback(function () { goToResumo(); });
+}
+
+// ============================================================
+//  CASHBACK — carteira LOJINHA (separada do chope), validade de 3 meses.
+//  Mesma ação 'cashback_consultar' do Cashback.gs, com distribuidor = 'LOJINHA'.
+// ============================================================
+var MC_CASHBACK_TIMEOUT_MS = 20000;
+var mcCb = { chave: '', estado: '', resp: null, esperando: [] };
+
+function mcCbDados(doc, email, tel) {
+  doc = String(doc || '').replace(/\D/g, '');
+  email = String(email || '').trim().toLowerCase();
+  tel = String(tel || '').replace(/\D/g, '');
+  var docOk = doc.length === 11 || doc.length === 14;
+  var contatoOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || tel.length >= 10;
+  return { ok: docOk && contatoOk, chave: doc + '|' + email + '|' + tel, doc: doc, email: email, tel: tel };
+}
+function mcCbDisparar(dados) {
+  var chave = dados.chave;
+  mcCb = { chave: chave, estado: 'pendente', resp: null, esperando: [] };
+  var terminar = function (estado, resp) {
+    if (mcCb.chave !== chave) return;
+    mcCb.estado = estado; mcCb.resp = resp;
+    var lista = mcCb.esperando; mcCb.esperando = [];
+    lista.forEach(function (f) { f(); });
+  };
+  fetch(MC_TRACK_URL, {
+    method: 'POST',
+    body: JSON.stringify({ chave: MC_TRACK_CHAVE, acao: 'cashback_consultar',
+      dados: { documento: dados.doc, email: dados.email, telefone: dados.tel, distribuidor: LJ_CARTEIRA } }),
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+  })
+    .then(function (r) { return r.json(); })
+    .then(function (resp) { terminar(resp && resp.ok ? 'ok' : 'erro', resp); })
+    .catch(function () { terminar('erro', null); });
+}
+function mcPreConsultarCashback() {
+  var v = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
+  var dados = mcCbDados(v('documento'), v('email'), v('telefone'));
+  if (!dados.ok || (mcCb.chave === dados.chave && mcCb.estado !== 'erro')) return;
+  mcCbDisparar(dados);
+}
+(function () {
+  var timer = null;
+  var agendar = function () { clearTimeout(timer); timer = setTimeout(mcPreConsultarCashback, 900); };
+  var ligar = function () {
+    ['documento', 'email', 'telefone'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { el.addEventListener('input', agendar); el.addEventListener('change', agendar); }
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
+})();
+function mcConsultarCashback(seguir) {
+  var dados = mcCbDados(order.documento, order.email, order.telefone);
+  if (!dados.ok) { order.cashback = null; seguir(); return; }
+  var aplicar = function () {
+    if (mcCb.chave !== dados.chave) return;
+    if (mcCb.estado === 'ok') {
+      var r = mcCb.resp || {};
+      // Só vale o saldo da carteira da lojinha (o do chope não é usado aqui).
+      order.cashback = (Number(r.valor) > 0 && String(r.carteira || '').toUpperCase() === LJ_CARTEIRA)
+        ? { valor: Number(r.valor), validade: r.validade || '', origem: r.origem || '' } : null;
+    }
+  };
+  if (mcCb.chave !== dados.chave || mcCb.estado === 'erro') { order.cashback = null; mcCbDisparar(dados); }
+  if (mcCb.estado === 'ok') { aplicar(); seguir(); return; }
+  var btn = document.getElementById('btn-dados-continuar');
+  var textoBtn = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Verificando seu cashback…';
+  var feito = false;
+  var fim = function () {
+    if (feito) return; feito = true;
+    btn.disabled = false; btn.textContent = textoBtn;
+    aplicar(); seguir();
+  };
+  mcCb.esperando.push(fim);
+  setTimeout(fim, MC_CASHBACK_TIMEOUT_MS);
+}
+
+// ============================================================
+//  TOTAIS
+// ============================================================
+function calcTotalBruto() { return mcArred2(calcLojaTotal() + (order.freteExtra || 0)); }
+function calcCashbackAplicado() {
+  if (!order.cashback || !(order.cashback.valor > 0)) return 0;
+  return mcArred2(Math.min(order.cashback.valor, calcTotalBruto()));
+}
+function calcTotal() { return mcArred2(calcTotalBruto() - calcCashbackAplicado()); }
+function calcTotalPix() { return mcArred2(calcTotal() * (1 - LJ_DESCONTO_PIX)); }
+
+// ============================================================
+//  ETAPA 4 — RESUMO
+// ============================================================
+function gerarNumeroPedido() {
+  var d = new Date();
+  var p = function (n) { return String(n).padStart(2, '0'); };
+  var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var suf = '';
+  for (var i = 0; i < 2; i++) suf += chars.charAt(Math.floor(Math.random() * chars.length));
+  return 'MC-' + p(d.getFullYear() % 100) + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '-' + suf;
+}
+function resumoItem(label, value) {
+  return '<div class="summary-item"><span class="label">' + label + '</span><span class="value">' + (value || '—') + '</span></div>';
+}
+function ljTextoEntrega() {
+  if (order.modo === 'retirada') {
+    return order.dataEntrega
+      ? 'Retirada na sede a partir de ' + ljDataBR(order.dataEntrega) + ' às ' + order.horaRetirada + ' (das ' + LJ_RETIRADA.abre + 'h às ' + LJ_RETIRADA.fecha + 'h)'
+      : 'Retirada na sede (horário a combinar pelo WhatsApp)';
+  }
+  return 'Previsão de entrega: ' + LJ_DIAS_SEMANA[ljDow(order.dataEntrega)] + ', ' + ljDataBR(order.dataEntrega) + ' (entre 8h e 18h)';
+}
+function ljEnderecoCompleto() {
+  return order.logradouro + ', ' + order.numero + (order.complemento ? ' – ' + order.complemento : '') + ', ' + order.bairro +
+    (order.cidadeEstado ? ', ' + order.cidadeEstado : '') + ' – CEP: ' + order.cep;
+}
+
+function goToResumo() {
+  if (!order.numeroPedido) order.numeroPedido = gerarNumeroPedido();
+  document.getElementById('resumo-numero').textContent = order.numeroPedido;
+
+  var h = '';
+  mcGrowlersEscolhidos().forEach(function (x) { h += resumoItem('Growler 1L ' + mcEsc(x.g.nome), x.q + 'x - ' + fmt(x.q * x.g.preco)); });
+  mcGarrafasEscolhidas().forEach(function (x) { h += resumoItem('Garrafa 500ml ' + mcEsc(x.g.nome), x.q + 'x - ' + fmt(x.q * x.g.preco)); });
+  mcAcessoriosEscolhidos().forEach(function (x) { h += resumoItem(mcEsc(x.g.nome), x.q + 'x - ' + fmt(x.q * x.g.preco)); });
+  h += resumoItem('Subtotal', fmt(calcLojaTotal()));
+  document.getElementById('resumo-itens').innerHTML = h;
+
+  document.getElementById('resumo-entrega-titulo').textContent = order.modo === 'retirada' ? 'Retirada' : 'Entrega';
+  var e = '';
+  if (order.modo === 'retirada') {
+    e += resumoItem('Onde', mcEsc(LJ_RETIRADA.endereco));
+    e += resumoItem('Quando', order.dataEntrega ? mcEsc(ljDataLonga(order.dataEntrega)) + ', a partir das ' + order.horaRetirada.replace(':00', 'h').replace(':', 'h') : 'A combinar pelo WhatsApp');
+    e += resumoItem('Quem retira', order.retirante === 'aplicativo' ? 'Carro/moto de aplicativo' + (order.retiraApp ? ' – ' + mcEsc(order.retiraApp) : '') : 'O próprio cliente');
+    e += resumoItem('Frete', 'Grátis');
+  } else {
+    e += resumoItem('Endereço', mcEsc(ljEnderecoCompleto()));
+    e += resumoItem('Previsão de entrega', mcEsc(ljDataLonga(order.dataEntrega)) + ', entre 8h e 18h');
+    e += resumoItem('Frete', order.freteExtra > 0 ? fmt(order.freteExtra) : 'Grátis');
+  }
+  document.getElementById('resumo-entrega').innerHTML = e;
+
+  var d = '';
+  d += resumoItem(order.tipoCadastro === 'cpf' ? 'Nome' : 'Razão Social', mcEsc(order.nome));
+  d += resumoItem(order.tipoCadastro === 'cpf' ? 'CPF' : 'CNPJ', mcEsc(order.documento));
+  d += resumoItem('Telefone / WhatsApp', mcEsc(order.telefone));
+  d += resumoItem('E-mail', mcEsc(order.email));
+  if (order.modo === 'retirada') d += resumoItem('Endereço', mcEsc(ljEnderecoCompleto()));
+  if (order.observacoes) d += resumoItem('Observações', mcEsc(order.observacoes));
+  document.getElementById('resumo-dados').innerHTML = d;
+
+  var cbSec = document.getElementById('resumo-cashback-section');
+  var cbv = calcCashbackAplicado();
+  if (cbv > 0) {
+    cbSec.style.display = 'block';
+    document.getElementById('resumo-cashback').innerHTML =
+      resumoItem('Saldo do pedido ' + mcEsc(order.cashback.origem || 'anterior') + (order.cashback.validade ? ' (válido até ' + mcEsc(order.cashback.validade) + ')' : ''), '−' + fmt(cbv)) +
+      '<div style="font-size:12px;color:var(--muted);margin-top:6px;">Cashback de 5% do seu último pedido na lojinha, já descontado do total.</div>';
+  } else cbSec.style.display = 'none';
+
+  document.getElementById('resumo-total').textContent = fmt(calcTotal());
+  document.getElementById('resumo-total-pix').textContent = fmt(calcTotalPix());
+  var ganho = Math.round(calcTotalPix() * LJ_CASHBACK_PCT * 100) / 100;
+  var gEl = document.getElementById('resumo-cashback-ganho');
+  if (ganho > 0) {
+    gEl.style.display = 'block';
+    gEl.textContent = '💰 Você ganha ' + fmt(ganho) + ' de cashback para a próxima compra na lojinha (válido por ' + LJ_CASHBACK_MESES + ' meses)';
+  } else gEl.style.display = 'none';
+  goToStep(4);
+}
+
+// Resumo completo (planilha, e-mails, BeerSales). As linhas de item seguem o
+// formato que o BeerSales.gs já lê: "  - <item>: N un - R$ V".
+// NÃO usar "Nx" no início das linhas (é o formato do chope) nem a palavra
+// "Desconto" seguida de "-R$" (o BeerSales leria como desconto).
+function montarResumoCompleto() {
+  var L = [];
+  L.push('PEDIDO ' + order.numeroPedido);
+  L.push('========================');
+  L.push('SERVIÇO: Lojinha (garrafas, growlers e acessórios)');
+  L.push('');
+  L.push('ITENS:');
+  mcGrowlersEscolhidos().forEach(function (x) { L.push('  - Growler 1L ' + x.g.nome + ': ' + x.q + ' un - ' + fmt(x.q * x.g.preco)); });
+  mcGarrafasEscolhidas().forEach(function (x) { L.push('  - Garrafa 500ml ' + x.g.nome + ': ' + x.q + ' un - ' + fmt(x.q * x.g.preco)); });
+  mcAcessoriosEscolhidos().forEach(function (x) { L.push('  - ' + x.g.nome + ': ' + x.q + ' un - ' + fmt(x.q * x.g.preco)); });
+  L.push('  Subtotal itens: ' + fmt(calcLojaTotal()) + ' (' + String(calcLitros()).replace('.', ',') + ' L)');
+  L.push('');
+  L.push('LOJINHA:');
+  if (order.modo === 'retirada') {
+    L.push('  - Modalidade: Retirada na sede (' + LJ_RETIRADA.endereco + ')');
+    L.push('  - ' + ljTextoEntrega());
+    L.push('  - Quem retira: ' + (order.retirante === 'aplicativo' ? 'carro/moto de aplicativo' + (order.retiraApp ? ' (' + order.retiraApp + ')' : '') : 'o próprio cliente'));
+  } else {
+    L.push('  - Modalidade: Entrega na rota compartilhada');
+    L.push('  - ' + ljTextoEntrega());
+  }
+  L.push('');
+  L.push('DADOS DO CLIENTE:');
+  L.push('  - ' + (order.tipoCadastro === 'cpf' ? 'Nome' : 'Razão Social') + ': ' + order.nome);
+  L.push('  - ' + (order.tipoCadastro === 'cpf' ? 'CPF' : 'CNPJ') + ': ' + order.documento);
+  if (order.dataNascimento) L.push('  - Data de Nascimento: ' + ljDataBR(order.dataNascimento));
+  L.push('  - Telefone/WhatsApp: ' + order.telefone);
+  L.push('  - E-mail: ' + order.email);
+  L.push('  - Endereço: ' + order.logradouro + ', ' + order.numero + (order.complemento ? ' – ' + order.complemento : ''));
+  L.push('  - Bairro: ' + order.bairro);
+  L.push('  - Cidade: ' + order.cidadeEstado);
+  L.push('  - CEP: ' + order.cep);
+  if (order.observacoes) L.push('  - Observações: ' + order.observacoes.replace(/\s*\n\s*/g, ' '));
+  L.push('');
+  if (order.freteExtra > 0) L.push('FRETE: ' + fmt(order.freteExtra) + ' (bairro: ' + order.bairro + ')');
+  var cb = calcCashbackAplicado();
+  if (cb > 0) L.push('CASHBACK (pedido ' + (order.cashback.origem || 'anterior') + '): -' + fmt(cb));
+  L.push('PAGAMENTO: ' + (order.pagamento === 'cartao' ? 'Cartão (link de pagamento)' : 'PIX'));
+  L.push('TOTAL ESTIMADO: ' + fmt(calcTotal()));
+  return L.join('\n');
+}
+
+// Grava o pedido na planilha (uma vez só), com Status 'pendente'.
+function registrarPedido() {
+  if (order.__registrado) return;
+  order.__registrado = true;
+  try {
+    var fbp = '', fbc = '';
+    if (lerConsentimento() === 'accepted') {
+      fbp = lerCookie('_fbp'); fbc = lerCookie('_fbc');
+      if (!fbc) { var fbclid = new URLSearchParams(location.search).get('fbclid'); if (fbclid) fbc = 'fb.1.' + Date.now() + '.' + fbclid; }
+    }
+    var itens = [];
+    mcGrowlersEscolhidos().forEach(function (x) { itens.push(x.q + 'x Growler 1L ' + x.g.nome); });
+    mcGarrafasEscolhidas().forEach(function (x) { itens.push(x.q + 'x Garrafa 500ml ' + x.g.nome); });
+    mcAcessoriosEscolhidos().forEach(function (x) { itens.push(x.q + 'x ' + x.g.nome); });
+    var dados = {
+      numero_pedido: order.numeroPedido,
+      origem: 'pagamento',
+      resumo: montarResumoCompleto(),
+      total: calcTotal(),
+      litros: calcLitros(),
+      num_barris: 0,
+      itens: itens.join('; '),
+      servico: 'lojinha',
+      pagamento: order.pagamento || 'pix',
+      entrega: order.modo,                 // 'rota' | 'retirada'
+      data_evento: order.dataEntrega || '',  // dia da rota / da retirada
+      horario: order.modo === 'retirada' ? (order.horaRetirada || '') : '',
+      bairro: order.bairro,
+      cidade: order.cidadeEstado,
+      endereco: order.logradouro + ', ' + order.numero + (order.complemento ? ' - ' + order.complemento : ''),
+      cep: order.cep,
+      frete: order.freteExtra || 0,
+      nome: order.nome,
+      telefone: order.telefone,
+      email: order.email,
+      documento: order.documento,
+      tipo_cadastro: order.tipoCadastro,
+      data_nascimento: order.dataNascimento || '',
+      fbp: fbp, fbc: fbc, gclid: obterGclid(),
+      termo_aceito: '', // a lojinha não tem Termo (não há equipamento em comodato)
+      distribuidor: 'BEERFLOW',
+      cashback_usado: calcCashbackAplicado(),
+      credito_usado: 0,
+      aniversario_usado: 0
+    };
+    order.__registroEnvio = { pagina: MC_PAGINA, url: location.href, dados: dados };
+    mcTrack('pedido_enviado', dados);
+  } catch (e) { /* nunca interrompe a navegação */ }
+  ljDispararConversao();
+}
+
+function ljDispararConversao() {
+  try {
+    var total = calcTotal();
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: 'finalizar_pedido_lojinha', ecommerce: { currency: 'BRL', value: total }, pedido: { valor: total, servico: 'lojinha', bairro: order.bairro } });
+    if (typeof fbq === 'function') fbq('track', 'Lead', { value: total, currency: 'BRL', content_type: 'product', content_category: 'lojinha' });
+    if (typeof gtag === 'function') gtag('event', 'conversion', { 'send_to': MC_GADS_SEND_TO, 'value': total, 'currency': 'BRL' });
+  } catch (e) {}
+}
+
+// ============================================================
+//  ETAPA 5 — PAGAMENTO (Asaas, ação 'criar_cobranca' do Code.gs)
+// ============================================================
+var mcFormaPagamentoFinal = 'pix';
+
+function iniciarFluxoPagamento() {
+  registrarPedido();
+  document.getElementById('pag-numero-pedido').textContent = order.numeroPedido;
+  document.getElementById('pag-escolha').style.display = 'block';
+  document.getElementById('pag-carregando').style.display = 'none';
+  document.getElementById('pag-pix-resultado').style.display = 'none';
+  document.getElementById('pag-erro').style.display = 'none';
+  selecionarFormaPagamentoFinal('pix');
+  goToStep(5);
+}
+function selecionarFormaPagamentoFinal(tipo) {
+  mcFormaPagamentoFinal = tipo;
+  order.pagamento = tipo;
+  document.getElementById('pag-pix').classList.toggle('selected', tipo === 'pix');
+  document.getElementById('pag-cartao').classList.toggle('selected', tipo === 'cartao');
+  document.getElementById('pag-valor-final').textContent = fmt(calcularValorPagamentoFinal());
+}
+function calcularValorPagamentoFinal() { return mcFormaPagamentoFinal === 'pix' ? calcTotalPix() : calcTotal(); }
+
+function confirmarPagamento() {
+  var erroEl = document.getElementById('pag-erro');
+  erroEl.style.display = 'none';
+  document.getElementById('pag-escolha').style.display = 'none';
+  document.getElementById('pag-carregando').style.display = 'block';
+  var payload = {
+    chave: MC_TRACK_CHAVE,
+    acao: 'criar_cobranca',
+    dados: {
+      nome: order.nome, cpfCnpj: order.documento, email: order.email, telefone: order.telefone,
+      endereco: order.logradouro, numero: order.numero, cep: order.cep, bairro: order.bairro,
+      valor: calcularValorPagamentoFinal(),
+      numeroPedido: order.numeroPedido,
+      formaPagamento: mcFormaPagamentoFinal,
+      tipoParcela: 'integral',
+      pagina: MC_PAGINA, // o checkout do cartão volta para a lojinha se o cliente cancelar
+      pedido: order.__registroEnvio || null
+    }
+  };
+  fetch(MC_TRACK_URL, { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
+    .then(function (r) { return r.json(); })
+    .then(function (resp) {
+      if (!resp || !resp.ok) throw new Error((resp && resp.erro) || 'Falha ao gerar a cobrança.');
+      if (resp.tipo === 'pix') {
+        document.getElementById('pag-carregando').style.display = 'none';
+        document.getElementById('pag-pix-qrcode').src = 'data:image/png;base64,' + resp.qrCodeBase64;
+        document.getElementById('pag-pix-copiaecola').value = resp.copiaECola || '';
+        document.getElementById('pag-pix-resultado').style.display = 'block';
+      } else if (resp.tipo === 'cartao' && resp.invoiceUrl) {
+        mcGuardarEmailPainel();
+        window.location.href = resp.invoiceUrl;
+      } else throw new Error('Resposta inesperada do servidor.');
+    })
+    .catch(function (err) {
+      document.getElementById('pag-carregando').style.display = 'none';
+      document.getElementById('pag-escolha').style.display = 'block';
+      erroEl.textContent = 'Não foi possível gerar a cobrança agora. Tente novamente, ou fale com a gente no WhatsApp. (' + err.message + ')';
+      erroEl.style.display = 'block';
+    });
+}
+function copiarPixCopiaECola() {
+  var el = document.getElementById('pag-pix-copiaecola');
+  el.select(); el.setSelectionRange(0, 99999);
+  try { navigator.clipboard.writeText(el.value); } catch (e) { document.execCommand('copy'); }
+}
+function irParaConfirmacaoFinal() {
+  document.getElementById('conf-numero-pedido').textContent = order.numeroPedido;
+  document.getElementById('conf-texto').textContent = (order.modo === 'retirada'
+    ? 'Seu pedido está registrado. ' + ljTextoEntrega().replace('Retirada na sede a partir de', 'Pode retirar a partir de') + ', na Rua Maxwell, 418A. '
+    : 'Seu pedido está registrado. ' + ljTextoEntrega() + '. ') + 'Assim que o pagamento for confirmado, você recebe um e-mail avisando.';
+  mcGuardarEmailPainel();
+  goToStep(6);
+}
+function mcGuardarEmailPainel() {
+  try { if (order.email) localStorage.setItem('mc_painel_email', String(order.email).trim().toLowerCase()); } catch (e) {}
+}
+function mcAbrirPainel() { mcGuardarEmailPainel(); window.location.href = '/painel.html'; }
+
+// ============================================================
+//  NAVEGAÇÃO
+// ============================================================
+var mcCurrentStep = 1;
+function goToStep(n) {
+  for (var i = 1; i <= 6; i++) { var el = document.getElementById('step' + i); if (el) el.style.display = i === n ? 'block' : 'none'; }
+  mcCurrentStep = n;
+  document.body.classList.toggle('lj-etapa1', n === 1);
+  if (n === 1) ljRenderProdutos();
+  if (n === 2 && order.modo === 'rota') ljAvaliarEndereco(true);
+  var pos = Math.min(n, 5);
+  for (var k = 1; k <= 5; k++) {
+    var d = document.getElementById('prog' + k);
+    d.classList.remove('active', 'done');
+    if (n === 6 || k < pos) d.classList.add('done'); else if (k === pos) d.classList.add('active');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function confirmAge(isAdult) {
+  if (isAdult) {
+    document.getElementById('ageGate').style.display = 'none';
+    try { sessionStorage.setItem('mc_18', '1'); } catch (e) {}
+    if (lerConsentimento() === null) mostrarBannerCookies();
+  } else {
+    document.getElementById('ageContent').style.display = 'none';
+    document.getElementById('ageDenied').style.display = 'block';
+  }
+}
+
+// ============================================================
+//  CONSENTIMENTO DE COOKIES (LGPD) + GOOGLE CONSENT MODE v2
+//  Igual ao site de chope (mesma chave mc_cookie_consent, mesmo domínio).
+// ============================================================
+var COOKIE_CONSENT_KEY = 'mc_cookie_consent';
+var __gtmLoaded = false, __metaLoaded = false, __adsLoaded = false;
+var MC_GADS_ID      = 'AW-18360968687';
+var MC_GADS_SEND_TO = 'AW-18360968687/2jEVCJTFqdkcEO_LmLNE';
+window.dataLayer = window.dataLayer || [];
+function gtag() { dataLayer.push(arguments); }
+function lerConsentimento() { try { return localStorage.getItem(COOKIE_CONSENT_KEY); } catch (e) { return null; } }
+function salvarConsentimento(v) { try { localStorage.setItem(COOKIE_CONSENT_KEY, v); } catch (e) {} }
+function definirConsentPadraoNegado() {
+  gtag('consent', 'default', { 'ad_storage': 'denied', 'ad_user_data': 'denied', 'ad_personalization': 'denied', 'analytics_storage': 'denied',
+    'functionality_storage': 'denied', 'personalization_storage': 'denied', 'security_storage': 'granted', 'wait_for_update': 500 });
+}
+function concederConsentGoogle() {
+  gtag('consent', 'update', { 'ad_storage': 'granted', 'ad_user_data': 'granted', 'ad_personalization': 'granted', 'analytics_storage': 'granted',
+    'functionality_storage': 'granted', 'personalization_storage': 'granted' });
+}
+function negarConsentGoogle() {
+  gtag('consent', 'update', { 'ad_storage': 'denied', 'ad_user_data': 'denied', 'ad_personalization': 'denied', 'analytics_storage': 'denied',
+    'functionality_storage': 'denied', 'personalization_storage': 'denied' });
+}
+function carregarGTM() {
+  if (__gtmLoaded) return; __gtmLoaded = true;
+  (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-KF2FLHXP');
+}
+function carregarMetaPixel() {
+  if (__metaLoaded) return; __metaLoaded = true;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '914120313472470');
+  fbq('init', '2222323591897098');
+  fbq('track', 'PageView');
+}
+function carregarGoogleAds() {
+  if (__adsLoaded) return; __adsLoaded = true;
+  var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + MC_GADS_ID;
+  var f = document.getElementsByTagName('script')[0]; f.parentNode.insertBefore(s, f);
+  gtag('js', new Date());
+  gtag('set', 'ads_data_redaction', true);
+  gtag('config', MC_GADS_ID, { 'allow_ad_personalization_signals': false });
+}
+function esconderBannerCookies() { var b = document.getElementById('cookieBanner'); if (b) b.classList.remove('show'); }
+function mostrarBannerCookies() { var b = document.getElementById('cookieBanner'); if (b) b.classList.add('show'); }
+function aceitarCookies() {
+  salvarConsentimento('accepted'); esconderBannerCookies(); concederConsentGoogle();
+  try { carregarMetaPixel(); } catch (e) {}
+  try { carregarGoogleAds(); } catch (e) {}
+  try { persistirGclid(); } catch (e) {}
+}
+function recusarCookies() { salvarConsentimento('declined'); esconderBannerCookies(); negarConsentGoogle(); }
+function abrirPreferenciasCookies() { mostrarBannerCookies(); }
+function initConsentimento() {
+  definirConsentPadraoNegado();
+  var c = lerConsentimento();
+  if (c === 'accepted') concederConsentGoogle(); else if (c === 'declined') negarConsentGoogle();
+  try { carregarGTM(); } catch (e) {}
+  try { carregarGoogleAds(); } catch (e) {}
+  if (c === 'accepted') { try { carregarMetaPixel(); } catch (e) {} try { persistirGclid(); } catch (e) {} }
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+(function init() {
+  var hoje = new Date();
+  var nascEl = document.getElementById('dataNascimento');
+  if (nascEl) nascEl.max = (hoje.getFullYear() - 18) + '-' + String(hoje.getMonth() + 1).padStart(2, '0') + '-' + String(hoje.getDate()).padStart(2, '0');
+  // Quem já confirmou 18+ nesta sessão (ex.: voltou do checkout do cartão) não vê o aviso de novo.
+  try { if (sessionStorage.getItem('mc_18') === '1') document.getElementById('ageGate').style.display = 'none'; } catch (e) {}
+  ljMontarGrades();
+  selectTipoCadastro('cpf');
+  carregarPlanilha();
+  goToStep(1);
+  initConsentimento();
+  mcTrack('visita_site', {});
+  document.getElementById('footer-year').textContent = new Date().getFullYear();
+})();
+
+</script>
+</body>
+</html>
