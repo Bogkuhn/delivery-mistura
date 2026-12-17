@@ -790,6 +790,11 @@
     .qty-btn-sm { width:28px; height:28px; border-radius:50%; border:1.5px solid rgba(255,255,255,0.2); background:transparent; font-size:17px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,0.8); line-height:1; transition:all 0.15s; }
     .qty-btn-sm:hover { border-color:var(--gold); color:var(--gold); }
     .qty-val-sm { font-size:16px; font-weight:700; min-width:22px; text-align:center; color:white; }
+    .copos-nao { display:flex; align-items:center; gap:10px; margin-top:14px; padding:12px 14px; border:1.5px solid rgba(255,255,255,0.25); border-radius:10px; cursor:pointer; color:#fff; font-size:14px; font-weight:600; user-select:none; }
+    .copos-nao input { width:20px; height:20px; accent-color:#4CAF50; flex-shrink:0; cursor:pointer; margin:0; }
+    .copos-nao.marcado { border-color:#4CAF50; background:rgba(76,175,80,0.12); }
+    .copos-alerta { display:none; margin-top:10px; padding:10px 12px; border-radius:8px; background:#FDECEA; color:#B3261E; font-size:13px; font-weight:600; line-height:1.4; }
+    .cups-box.pendente { border-color:#E5534B; box-shadow:0 0 0 3px rgba(229,83,75,0.25); }
     .cups-box { background:linear-gradient(135deg,#0D1F0D 0%,#152815 100%); border:1.5px solid #2D5A2D; border-radius:14px; padding:18px 20px; margin:20px 0; }
     .cups-box-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
     .cups-box-icon { font-size:24px; }
@@ -1688,7 +1693,7 @@
         <div class="cups-box">
           <div class="cups-box-header"><span class="cups-box-icon">&#x1F964;</span><span class="cups-box-title">Deseja copos descartáveis?</span></div>
           <div class="cups-free-msg" id="copos-regra"></div>
-          <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-bottom:12px;">Se no local já houver copos, não precisa adicionar.</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-bottom:12px;">Os copos <strong>não vêm automaticamente</strong>: use o <strong>+</strong> para adicionar os fardos (os grátis entram primeiro). Se no local já houver copos, marque a opção abaixo.</div>
           <div class="cups-extra-row">
             <div class="qty-control-sm">
               <button class="qty-btn-sm" onclick="changeCopos(-1)">-</button>
@@ -1698,6 +1703,11 @@
             <span class="cups-extra-label">fardos de 50 copos</span>
           </div>
           <div style="font-size:13px;color:var(--gold);font-weight:600;margin-top:10px;" id="copos-status"></div>
+          <label class="copos-nao" id="copos-nao-label">
+            <input type="checkbox" id="copos-nao" onchange="mcMarcarSemCopos(this.checked)">
+            <span>Não preciso de copos plásticos</span>
+          </label>
+          <div class="copos-alerta" id="copos-alerta">Para continuar, adicione os fardos de copos com o <strong>+</strong> ou marque "Não preciso de copos plásticos".</div>
         </div>
 
         <!-- Lojinha: growlers (só nos pedidos da Beer Flow) -->
@@ -2231,6 +2241,7 @@ const order = {
   service: 'kit',
   beers: {},
   extraCups: 0,   // fardos PAGOS (calculado por mcSincCopos a partir de order.copos)
+  semCopos: false, // etapa Extras: cliente marcou "Não preciso de copos plásticos"
   copos: 0,       // fardos que o cliente escolheu na etapa Extras (grátis + pagos)
   growlers: {},   // lojinha (só Beer Flow): { id do growler: quantidade }
   garrafas: {},   // lojinha (só Beer Flow): { id da garrafa: quantidade }
@@ -3645,8 +3656,22 @@ function mcSincCopos() {
 
 function changeCopos(delta) {
   order.copos = Math.max(0, (order.copos || 0) + delta);
+  if (order.copos > 0) order.semCopos = false;   // adicionou copos: desmarca o "não preciso"
   mcSincCopos();
   mcRenderExtras();
+}
+
+// 17/12/2026: o cliente tem de decidir sobre os copos — adicionar fardos
+// (grátis e/ou pagos) ou marcar "Não preciso de copos plásticos". Marcar zera os copos.
+function mcMarcarSemCopos(marcado) {
+  order.semCopos = !!marcado;
+  if (order.semCopos) order.copos = 0;
+  mcSincCopos();
+  mcRenderExtras();
+}
+
+function mcCoposDecididos() {
+  return !mcExtrasAtivo() || (order.copos || 0) > 0 || order.semCopos === true;
 }
 
 function mcRenderExtras() {
@@ -3666,10 +3691,20 @@ function mcRenderExtras() {
   }
   var q = document.getElementById('q_copos');
   if (q) q.textContent = order.copos;
+  var cbNao = document.getElementById('copos-nao');
+  if (cbNao) cbNao.checked = !!order.semCopos;
+  var lbNao = document.getElementById('copos-nao-label');
+  if (lbNao) lbNao.classList.toggle('marcado', !!order.semCopos);
+  if (mcCoposDecididos()) {
+    var al = document.getElementById('copos-alerta');
+    if (al) al.style.display = 'none';
+    var cbx = document.querySelector('#extras-itens .cups-box');
+    if (cbx) cbx.classList.remove('pendente');
+  }
   var st = document.getElementById('copos-status');
   if (st) {
     if (!order.copos) {
-      st.textContent = 'Nenhum copo adicionado.';
+      st.textContent = order.semCopos ? 'Sem copos plásticos neste pedido.' : 'Nenhum copo adicionado.';
     } else {
       var br = mcCoposBrinde(), pg = order.extraCups;
       var partes = [];
@@ -3935,6 +3970,13 @@ function mcSeguirParaPagamento() {
 
 function mcContinuarExtras() {
   mcSincCopos();
+  if (!mcCoposDecididos()) {
+    var al = document.getElementById('copos-alerta');
+    if (al) al.style.display = 'block';
+    var cbx = document.querySelector('#extras-itens .cups-box');
+    if (cbx) { cbx.classList.add('pendente'); cbx.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    return;
+  }
   if (!mcGarrafasValidas()) {
     mcRenderGarrafas();
     document.getElementById('loja-garrafas').scrollIntoView({ behavior: 'smooth', block: 'center' });
